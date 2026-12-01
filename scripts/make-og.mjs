@@ -1,7 +1,8 @@
 // Render the share image (public/og.png, 1200×630) from the logo outlines and the hero still.
 // Needs Playwright with Chromium (it is not a dependency of this project):
 //   node scripts/make-og.mjs
-// Run it after the logo changes (scripts/build-logo.py) or when the claim on the page changes.
+// Run it after the logo changes (scripts/build-logo.py) or when the claim on the page changes,
+// then raise the ?v= on og.png in index.html: the host and social networks cache the image by address.
 import { createRequire } from 'module';
 import { readFileSync, writeFileSync, rmSync } from 'fs';
 import { resolve } from 'path';
