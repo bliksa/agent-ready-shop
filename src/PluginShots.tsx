@@ -105,7 +105,7 @@ export function PluginShots() {
       <div className="mock-frame">
         {/* frame bar in the site's own voice */}
         <div className="mock-bar">
-          <span className="label">wp-admin / Agent Shop / <span style={{ color: 'var(--ink)' }}>{SCREENS[i].label}</span></span>
+          <span className="label">wp-admin / Welcomat / <span style={{ color: 'var(--ink)' }}>{SCREENS[i].label}</span></span>
           <span className="label label-clay flex-shrink-0">{String(i + 1).padStart(2, '0')} / {String(SCREENS.length).padStart(2, '0')}</span>
         </div>
         {/* screen area — WordPress admin look */}

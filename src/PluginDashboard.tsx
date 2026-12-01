@@ -4,6 +4,7 @@ import {
   Settings, Download, Cpu, CheckCircle2, Lock, ExternalLink, Zap
 } from 'lucide-react';
 import { downloadPlugin } from './utils/pluginGenerator';
+import { Logo } from './ui';
 import { Certificate } from './Certificate';
 import { Pricing } from './Pricing';
 import { BuyPro } from './BuyPro';
@@ -62,9 +63,9 @@ export function PluginDashboard({ onExit }: PluginDashboardProps) {
       {/* Site chrome around the mock — the WP-admin screen below keeps its own look */}
       <header className="topbar flex-shrink-0" style={{ position: 'static' }}>
         <div className="topbar-row px-4">
-          <button type="button" className="wordmark" onClick={onExit} aria-label="Agent Ready Shop — home">
-            <span className="wordmark-name">Agent Ready</span>
-            <span className="wordmark-tld">.Shop</span>
+          <button type="button" className="wordmark" onClick={onExit} aria-label="Welcomat — home">
+            <Logo />
+            <span className="wordmark-tld">Agent Ready</span>
           </button>
           <div className="nav">
             <span className="label label-dim hidden sm:inline">Plugin demo · WP admin mock</span>
@@ -98,7 +99,7 @@ export function PluginDashboard({ onExit }: PluginDashboardProps) {
       <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#f0f0f1]">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <h1 className="text-[23px] font-normal text-[#1d2327]">Agent Ready Shop</h1>
+            <h1 className="text-[23px] font-normal text-[#1d2327]">Welcomat</h1>
             <span className="bg-[#2271b1] text-white px-2 py-0.5 rounded-[3px] text-xs font-medium">v1.0.0</span>
             {isPro && <span className="bg-[#00a32a] text-white px-2 py-0.5 rounded-[3px] text-xs font-medium">PRO</span>}
           </div>
@@ -322,7 +323,7 @@ function TabAccess({ s, set }: { s: DashSettings; set: Setter }) {
   const allowed = Object.entries(s.agents).filter(([b, v]) => v && !(s.blockTraining && isTraining(b))).map(([k]) => k);
   const blocked = s.blockTraining ? TRAINING_BOTS : [];
   const robots =
-    '# Agent Ready Shop — AI crawlers explicitly allowed\n' +
+    '# Welcomat — AI crawlers explicitly allowed\n' +
     (allowed.length ? allowed.map(b => `User-agent: ${b}\nAllow: /`).join('\n\n') : '# (no agents enabled)') +
     (blocked.length ? '\n\n# Blocked: AI training crawlers\n' + blocked.map(b => `User-agent: ${b}\nDisallow: /`).join('\n\n') : '');
   return (
@@ -466,7 +467,7 @@ function TabSettings({ licenseKey, setLicenseKey, isPro, setIsPro, s, set }: Tab
     <div className="space-y-5">
       <WpCard title="License">
         <div className="py-2">
-          <div className="font-medium text-[#1d2327] mb-2">Agent Ready Shop license key</div>
+          <div className="font-medium text-[#1d2327] mb-2">Welcomat license key</div>
           <input type="text" value={localKey} onChange={e => setLocalKey(e.target.value)}
             className="border border-[#8c8f94] rounded-[3px] py-1.5 px-3 bg-white text-gray-800 text-[13px] max-w-sm w-full font-mono outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1]"
             placeholder="ARS-XXXXX-XXXXX-…" />

@@ -1,5 +1,5 @@
 /**
- * Downloads the real Agent Ready Shop WordPress plugin.
+ * Downloads the real Welcomat WordPress plugin.
  *
  * The zip is assembled server-side from the actual plugin source in
  * /plugin/agent-ready-shop (see server.ts → /api/download-plugin), so the

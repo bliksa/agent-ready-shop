@@ -29,11 +29,11 @@ export function DetectLabel({ name, value }: { name: string; value?: string }) {
 /** Share of the maximum as a 0–1 confidence-style figure. */
 export const ratio = (score: number, max: number): string => (max > 0 ? score / max : 0).toFixed(2);
 
-/** The A/SHOP logo (see logo.ts). Sized by its height; the letters take the current text colour. */
+/** The Welcomat logo (see logo.ts). Sized by its height; the letters take the current text colour. */
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <svg className={`logo ${className}`} viewBox={`0 ${-LOGO.over} ${LOGO.width} ${100 + LOGO.over}`} role="img" aria-label="A/SHOP">
-      {LOGO.a.map(d => <path key={d} d={d} fill="currentColor" />)}
+    <svg className={`logo ${className}`} viewBox={`0 ${-LOGO.over} ${LOGO.width} ${100 + LOGO.over}`} role="img" aria-label="Welcomat">
+      {LOGO.v.map(d => <path key={d} d={d} fill="currentColor" />)}
       {LOGO.check.map(d => <path key={d} d={d} fill="var(--clay)" />)}
       <path d={LOGO.word} fill="currentColor" />
     </svg>

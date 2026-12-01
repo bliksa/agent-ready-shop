@@ -1,4 +1,6 @@
-# Agent Ready Shop
+# Welcomat
+
+_Formerly Agent Ready Shop / A/SHOP. The repository, the plugin folder and its technical identifiers keep the old name._
 
 The AI-commerce toolkit for online stores: a **web analyzer**, the **WooCommerce plugin**, and the **Agent Ready certification** — a verifiable trust badge stores earn once they are legible and transactable for AI shopping agents.
 

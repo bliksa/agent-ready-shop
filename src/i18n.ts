@@ -6,8 +6,8 @@
 export type Lang = 'en';
 
 const en = {
-  nav: { directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Agent Ready Shop — home' },
-  common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', points: 'pts' },
+  nav: { directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
+  common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', points: 'pts', tagline: 'The welcome mat for AI shopping agents' },
   hero: {
     title: 'Can bots buy from your store?',
     leadA: 'AI shopping agents don’t click through your site — they read its files, feeds and APIs. Enter your store to see what they can ',
@@ -120,7 +120,7 @@ const en = {
     upgrade: 'Upgrade to Pro',
   },
   buy: {
-    title: 'Agent Ready Shop Pro',
+    title: 'Welcomat Pro',
     sub: 'Unlocks agentic checkout, advanced analytics, enriched schema, the full feed and your certificate.',
     perYearStore: '/ year · 1 store',
     notOnSale: 'Pro is not on sale yet',
@@ -132,8 +132,8 @@ const en = {
     processing: 'Processing…',
     done: 'Demo purchase complete — your test licence key',
     steps: [
-      'Install the Agent Ready Shop plugin on your WooCommerce store.',
-      'Go to WP Admin → Agent Shop → License.',
+      'Install the Welcomat plugin on your WooCommerce store.',
+      'Go to WP Admin → Welcomat → License.',
       'Paste the key above and click Activate.',
       'Pro features switch on and the trust badge can be shown.',
     ],
@@ -142,14 +142,14 @@ const en = {
     tier: { gold: 'Certified · Agent-Transacting', blue: 'Verified · Agent-Readable', none: 'Not yet certified' },
     title: { gold: 'Agent Ready Certified', blue: 'Agent Ready Verified', none: 'Agent Ready Certificate' },
     body: {
-      gold: (d: string) => `${d} meets the Agent Ready Shop standard for AI-agent commerce: agents can read the catalogue and complete a purchase.`,
+      gold: (d: string) => `${d} meets the Agent Ready standard for AI-agent commerce: agents can read the catalogue and complete a purchase.`,
       blue: (d: string) => `${d} is readable by AI agents, but the purchase path is not fully deterministic yet.`,
-      none: (d: string) => `${d} does not meet the Agent Ready Shop standard yet. This is how the badge will look once it does.`,
+      none: (d: string) => `${d} does not meet the Agent Ready standard yet. This is how the badge will look once it does.`,
     },
     refId: 'Reference ID',
     audited: 'Audited',
     scoreLabel: 'score',
-    preview: 'This is a preview. Activate an Agent Ready Shop Pro licence in the plugin to show the badge on your store.',
+    preview: 'This is a preview. Activate a Welcomat Pro licence in the plugin to show the badge on your store.',
     badge: 'Trust badge',
     dark: 'Dark', light: 'Light', verify: 'Verify',
     embed: 'Embed on your store',

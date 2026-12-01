@@ -448,7 +448,7 @@ async function startServer() {
     if (!well) reason = 'No valid store domain was given.';
     else if (limited) reason = 'Too many verifications from your network right now. Please try again in a few minutes.';
     else if (!live) reason = `We could not reach ${domain} to audit it.`;
-    else if (!live.pluginDetected) reason = `We re-audited ${domain} live but did not find a working Agent Ready Shop agent API on it.`;
+    else if (!live.pluginDetected) reason = `We re-audited ${domain} live but did not find the Welcomat plugin’s agent API on it.`;
     else reason = `${domain} scored ${score}/100 — below the certification threshold of 60.`;
 
     res.send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -465,7 +465,7 @@ async function startServer() {
 </style></head><body><div class="card">
   <span class="status ${valid ? 'ok' : 'bad'}">${valid ? '✓ Valid — verified live' : '✗ Not verified'}</span>
   <h1>Agent Ready ${valid ? (cert!.tier === 'gold' ? 'Certified' : 'Verified') : 'Verification'}</h1>
-  <p class="muted">${valid ? `We audited <strong>${domain}</strong> live and confirmed it meets the Agent Ready Shop standard.` : reason}</p>
+  <p class="muted">${valid ? `We audited <strong>${domain}</strong> live and confirmed it meets the Agent Ready standard.` : reason}</p>
   ${valid ? `<div style="margin-top:22px">${buildBadgeSvg({ domain: cert!.domain, score: cert!.score, style: 'dark' })}</div>
   <table>
     <tr><td>Reference ID</td><td><code>${cert!.certId}</code></td></tr>
@@ -476,7 +476,7 @@ async function startServer() {
     <tr><td>Audited</td><td>${new Date(live!.t).toISOString().slice(0, 16).replace('T', ' ')} UTC</td></tr>
   </table>
   <p class="live">The score and status on this page come from an audit our server ran against the live store, not from the badge or its link.</p>` : ''}
-  <p class="muted" style="margin-top:22px">Powered by <strong>Agent Ready Shop</strong>.</p>
+  <p class="muted" style="margin-top:22px">Audited by <strong>Welcomat</strong>.</p>
 </div></body></html>`);
   });
 
@@ -576,7 +576,7 @@ async function startServer() {
     if (BASE) app.get('/', (_req, res) => res.redirect(BASE + '/'));
   }
 
-  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Agent Ready Shop running on http://localhost:${PORT}${BASE}/`));
+  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Welcomat running on http://localhost:${PORT}${BASE}/`));
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') { console.error(`\nPort ${PORT} is already in use. Try: PORT=3001 npm run dev\n`); process.exit(1); }
     throw err;

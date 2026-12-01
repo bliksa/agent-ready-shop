@@ -77,7 +77,7 @@ const CHECK_COPY: Record<Lang, Record<CheckId, CheckCopy>> = {
       thing: 'a way for agents to check out',
       description: 'A commerce manifest, ACP or MCP endpoint agents can use to place an order.',
       flaw: 'agents have no supported way to complete a purchase',
-      howToFix: 'Publish a commerce manifest or ACP / MCP discovery document for your store. On WordPress, Agent Ready Shop adds the manifest and the agent commerce API, with agentic checkout on Pro.',
+      howToFix: 'Publish a commerce manifest or ACP / MCP discovery document for your store. On WordPress, the Welcomat plugin adds the manifest and the agent commerce API, with agentic checkout on Pro.',
     },
   },
 };

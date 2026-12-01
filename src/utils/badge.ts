@@ -1,5 +1,5 @@
 /**
- * Agent Ready Shop — certificate + badge core.
+ * Welcomat — certificate + badge core.
  *
  * Isomorphic (no browser/node-only APIs) so the exact same logic runs in the
  * React frontend, the Express server, and — mirrored in PHP — inside the
@@ -8,6 +8,8 @@
  * proves nothing by itself. A certificate is valid only when the service's own
  * live audit says so.
  */
+
+import { LOGO } from '../logo';
 
 export type Tier = 'gold' | 'blue' | 'none';
 
@@ -124,9 +126,13 @@ export function buildBadgeSvg({ domain, score, style = 'dark', certified = true 
   const mono = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace";
   const sans = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
+  // The Welcomat W: its check takes the tier colour, so an unverified store shows it greyed out.
+  const paths = (list: string[]) => list.map(d => `<path d="${d}"/>`).join('');
+  const mark = `<g transform="translate(11 22) scale(0.155)"><g fill="${main}">${paths(LOGO.v)}</g><g fill="${accent}">${paths(LOGO.check)}</g></g>`;
+
   return `<svg width="240" height="56" viewBox="0 0 240 56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent Ready ${short}">
   <rect x="0.5" y="0.5" width="239" height="55" fill="${bg}" stroke="${stroke}"/>
-  <text x="12" y="35" font-family="${sans}" font-size="22" font-weight="700" fill="${main}">A<tspan fill="${accent}">/</tspan></text>
+  ${mark}
   <text x="46" y="25" font-family="${sans}" font-size="12.5" font-weight="700" fill="${main}" letter-spacing="1.4">AGENT READY</text>
   <text x="46" y="38" font-family="${mono}" font-size="8.5" font-weight="500" fill="${accent}" letter-spacing="1.2">${short}</text>
   <text x="46" y="49" font-family="${mono}" font-size="7.5" fill="${sub}">${dom}</text>

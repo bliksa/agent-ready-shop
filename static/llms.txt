@@ -1,6 +1,6 @@
-# Agent Ready Shop
+# Welcomat
 
-> Free live audit that measures how well an online store can be read and bought from by AI shopping agents, plus a WordPress/WooCommerce plugin that adds the missing machine-readable layer.
+> The welcome mat for AI shopping agents (formerly Agent Ready Shop). Free live audit that measures how well an online store can be read and bought from by AI shopping agents, plus a WordPress/WooCommerce plugin that adds the missing machine-readable layer.
 
 ## What the audit checks (100 points)
 

@@ -145,7 +145,7 @@ function Footer() {
     <footer className="border-t border-line">
       <div className="wrap py-7 flex flex-wrap items-center justify-between gap-4">
         <span className="label label-dim">
-          <Logo className="logo-sm" /> · Agent Ready Shop
+          <Logo className="logo-sm" /> · {t.common.tagline}
           <a className="footer-credit" href="https://claudia.gallery/" target="_blank" rel="noopener">{t.hero.credit}</a>
         </span>
         <a href={withBase('/api/download-plugin')} className="link">{t.common.getPlugin}</a>

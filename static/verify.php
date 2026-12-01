@@ -37,7 +37,7 @@ if ( ! $well ) {
 } elseif ( ! $live ) {
 	$reason = "We could not reach {$d} to audit it.";
 } elseif ( ! $detected ) {
-	$reason = "We re-audited {$d} live but did not find a working Agent Ready Shop agent API on it.";
+	$reason = "We re-audited {$d} live but did not find the Welcomat plugin’s agent API on it.";
 } else {
 	$reason = "{$d} scored {$score}/100 — below the certification threshold of 60.";
 }
@@ -59,7 +59,7 @@ header( 'Cache-Control: no-store' );
 </style></head><body><div class="card">
   <span class="status <?php echo $valid ? 'ok' : 'bad'; ?>"><?php echo $valid ? '✓ Valid — verified live' : '✗ Not verified'; ?></span>
   <h1>Agent Ready <?php echo $valid ? ( 'gold' === $tier ? 'Certified' : 'Verified' ) : 'Verification'; ?></h1>
-  <p class="muted"><?php echo $valid ? "We audited <strong>{$d}</strong> live and confirmed it meets the Agent Ready Shop standard." : $reason; ?></p>
+  <p class="muted"><?php echo $valid ? "We audited <strong>{$d}</strong> live and confirmed it meets the Agent Ready standard." : $reason; ?></p>
 <?php if ( $valid ) : ?>
   <div style="margin-top:22px"><?php echo ars_badge_svg( $domain, $score, 'dark', true ); ?></div>
   <table>
@@ -72,5 +72,5 @@ header( 'Cache-Control: no-store' );
   </table>
   <p class="live">The score and status on this page come from an audit our server ran against the live store, not from the badge or its link.</p>
 <?php endif; ?>
-  <p class="muted" style="margin-top:22px">Powered by <strong>Agent Ready Shop</strong>.</p>
+  <p class="muted" style="margin-top:22px">Audited by <strong>Welcomat</strong>.</p>
 </div></body></html>
