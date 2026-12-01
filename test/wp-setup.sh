@@ -1,5 +1,5 @@
 #!/bin/sh
-# Provision a WooCommerce store and activate Agent Ready Shop. Run via:
+# Provision a WooCommerce store and activate Welcomat. Run via:
 #   docker compose run --rm wpcli
 set -e
 
@@ -18,7 +18,7 @@ fi
 echo "Installing + activating WooCommerce…"
 wp plugin install woocommerce --activate --allow-root
 
-echo "Activating Agent Ready Shop…"
+echo "Activating Welcomat…"
 wp plugin activate agent-ready-shop --allow-root
 
 echo "Setting permalinks (needed for llms.txt / .well-known)…"
@@ -33,4 +33,4 @@ echo "Done. Try:"
 echo "  http://localhost:8080/llms.txt"
 echo "  http://localhost:8080/.well-known/agent-shop.json"
 echo "  http://localhost:8080/wp-json/agent-shop/v1/products"
-echo "  http://localhost:8080/wp-admin/  (admin / admin) -> Agent Shop"
+echo "  http://localhost:8080/wp-admin/  (admin / admin) -> Welcomat"

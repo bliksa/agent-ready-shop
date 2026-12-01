@@ -1,6 +1,6 @@
 <?php
 /**
- * Agent Ready Shop — Ed25519 license generator (VENDOR CLI).
+ * Welcomat — Ed25519 license generator (VENDOR CLI).
  *
  * NOT shipped in the public plugin (excluded by the release build). Requires
  * the private signing key; the plugin only holds the public key.
@@ -60,7 +60,7 @@ function afs_base32_encode( $data ) {
 }
 
 echo str_repeat( '-', 60 ) . "\n";
-echo "Agent Ready Shop — license keys (Ed25519)\n";
+echo "Welcomat — license keys (Ed25519)\n";
 echo "  plan: {$plan} · expires: " . ( '0' === $exp ? 'never' : $exp ) . " · features: {$features} · domain: " . ( '' === $domain ? 'any' : $domain ) . "\n";
 echo str_repeat( '-', 60 ) . "\n";
 

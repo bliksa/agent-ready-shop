@@ -93,7 +93,7 @@ class AFS_Checkout {
 		if ( ! AFS_License::can( 'ck' ) ) {
 			return new WP_Error(
 				'afs_premium_required',
-				'Agentic checkout is an Agent Ready Shop Pro feature. Ask the merchant to enable it.',
+				'Agentic checkout is a Welcomat Pro feature. Ask the merchant to enable it.',
 				array( 'status' => 402 )
 			);
 		}
@@ -430,7 +430,7 @@ class AFS_Checkout {
 			$line->set_total( $rate['cost'] );
 			$order->add_item( $line );
 		}
-		$order->add_order_note( 'Created via Agent Ready Shop agentic checkout.' );
+		$order->add_order_note( 'Created via Welcomat agentic checkout.' );
 		$order->calculate_totals(); // taxes for goods and shipping from the order addresses
 		$order->update_status( 'pending', 'Awaiting agent-directed payment.' );
 

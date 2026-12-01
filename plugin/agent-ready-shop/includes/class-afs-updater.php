@@ -116,7 +116,7 @@ class AFS_Updater {
 			return $result;
 		}
 		return (object) array(
-			'name'          => 'Agent Ready Shop',
+			'name'          => 'Welcomat',
 			'slug'          => 'agent-ready-shop',
 			'version'       => $data['version'],
 			'requires'      => $data['requires'] ?? '',

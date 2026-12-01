@@ -355,7 +355,7 @@ class AFS_Rate_Limiter {
 		if ( self::persistent() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		echo '<div class="notice notice-warning"><p><strong>Agent Ready Shop:</strong> ';
+		echo '<div class="notice notice-warning"><p><strong>Welcomat:</strong> ';
 		echo esc_html__( 'Rate limiting is running in degraded mode (MySQL transients) because no persistent object cache (Redis/Memcached) was detected. Add one before serving heavy agent traffic.', 'agent-ready-shop' );
 		echo '</p></div>';
 	}

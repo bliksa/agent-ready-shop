@@ -2,7 +2,7 @@
 /**
  * Agent Ready certificate + embeddable trust badge.
  *
- * The badge image and the verification page are served by the Agent Ready Shop
+ * The badge image and the verification page are served by the Welcomat
  * service (AFS_SERVICE_URL). Both show the result of the service's OWN live
  * audit of this store: the plugin only passes the store domain, never a score.
  * The certificate ID is a reference label derived from the domain (same

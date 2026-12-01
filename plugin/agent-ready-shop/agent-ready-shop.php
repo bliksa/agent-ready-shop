@@ -1,12 +1,12 @@
 <?php
 /**
- * Plugin Name:       Agent Ready Shop
+ * Plugin Name:       Welcomat
  * Plugin URI:        https://www.godot.sk/ashop/
  * Description:       Makes a WooCommerce store maximally legible to AI shopping agents and mints a verifiable "Agent Ready Certified" trust badge: Schema.org structured data, a machine-readable product feed/API, an llms.txt manifest, a /.well-known discovery document, an OpenAPI spec, explicit AI-crawler permissions, and an embeddable certificate badge.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Author:            Agent Ready Shop
+ * Author:            Welcomat
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       agent-ready-shop
@@ -24,7 +24,7 @@ define( 'AFS_FILE', __FILE__ );
 define( 'AFS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AFS_URL', plugin_dir_url( __FILE__ ) );
 define( 'AFS_REST_NAMESPACE', 'agent-shop/v1' );
-// The Agent Ready Shop service this plugin talks to (badge image, public
+// The Welcomat service this plugin talks to (badge image, public
 // verification page, Pro update manifest). It is the folder the website build
 // is hosted in; the release build stamps the real address in here. Override in
 // wp-config.php with define( 'AFS_SERVICE_URL', 'https://…' ) if you self-host.
@@ -86,7 +86,7 @@ add_action( 'admin_notices', function () {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>';
-	echo esc_html__( 'Agent Ready Shop is active, but WooCommerce was not detected. Discovery files are served, but the product feed will be empty until WooCommerce is installed.', 'agent-ready-shop' );
+	echo esc_html__( 'Welcomat is active, but WooCommerce was not detected. Discovery files are served, but the product feed will be empty until WooCommerce is installed.', 'agent-ready-shop' );
 	echo '</p></div>';
 } );
 

@@ -3,7 +3,7 @@
  * Setup score (0..100): how much of the plugin's agent layer is switched on,
  * derived from the plugin's own configuration. It is a checklist for the
  * merchant. The PUBLIC score on the badge and verification page is measured
- * independently by the Agent Ready Shop service's live audit and can differ.
+ * independently by the Welcomat service's live audit and can differ.
  *
  * @package AgentReadyShop
  */

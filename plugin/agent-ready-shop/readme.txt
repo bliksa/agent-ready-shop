@@ -1,4 +1,4 @@
-=== Agent Ready Shop — AI Agent Optimization & Certification for WordPress ===
+=== Welcomat — AI Agent Optimization & Certification for WordPress ===
 Contributors: agentreadyshop
 Tags: ai, agents, woocommerce, llms-txt, structured-data
 Requires at least: 6.0
@@ -12,7 +12,7 @@ Make any WordPress store readable and buyable by AI shopping agents (ChatGPT, Cl
 
 == Description ==
 
-Shoppers are moving from search boxes to AI agents. Agents don't browse your theme — they read machine-readable surfaces and transact through APIs. **Agent Ready Shop** is a WordPress plugin that exposes exactly those surfaces so AI agents can find, understand, and (on Pro) buy from your store.
+Shoppers are moving from search boxes to AI agents. Agents don't browse your theme — they read machine-readable surfaces and transact through APIs. **Welcomat** (formerly Agent Ready Shop) is a WordPress plugin that exposes exactly those surfaces so AI agents can find, understand, and (on Pro) buy from your store.
 
 The site-level layer (llms.txt, robots.txt AI rules, JSON-LD passthrough, AI analytics, verified-bot detection, rate limiting and the certificate) works on **any WordPress site**. Commerce features (product feed, agentic checkout) integrate deeply with **WooCommerce** and degrade gracefully with other WordPress e-commerce plugins.
 
@@ -41,7 +41,7 @@ Learn more at https://www.godot.sk/ashop/
 1. Upload the `agent-ready-shop` folder to `/wp-content/plugins/`, or install via Plugins → Add New.
 2. Activate it through the Plugins menu.
 3. Set your permalinks to anything other than "Plain" (Settings → Permalinks) so `/llms.txt` and `/.well-known/agent-shop.json` resolve.
-4. Open **Agent Shop** in the admin menu to see your AIO score, endpoints and settings.
+4. Open **Welcomat** in the admin menu to see your AIO score, endpoints and settings.
 
 == Frequently Asked Questions ==
 
@@ -66,7 +66,7 @@ The badge and the public verification page show the result of a live audit the s
 
 This plugin can make outbound requests to these services. All are optional and disclosed for transparency:
 
-* **Agent Ready Shop service** (`www.godot.sk/ashop` by default; change it with the `AFS_SERVICE_URL` constant) — When a Pro license is active and the badge is enabled, the storefront badge image is loaded from `…/badge.php` and links to `…/verify.php`. Both receive only your site domain; the service then audits your public site itself and shows the score it measured. The Pro auto-updater checks `…/api.php?action=update` for new versions and only accepts a package served over HTTPS from that same host. Data sent: your site domain (badge, verification) and nothing else; visitors' browsers request the badge image from the service.
+* **Welcomat service** (`www.godot.sk/ashop` by default; change it with the `AFS_SERVICE_URL` constant) — When a Pro license is active and the badge is enabled, the storefront badge image is loaded from `…/badge.php` and links to `…/verify.php`. Both receive only your site domain; the service then audits your public site itself and shows the score it measured. The Pro auto-updater checks `…/api.php?action=update` for new versions and only accepts a package served over HTTPS from that same host. Data sent: your site domain (badge, verification) and nothing else; visitors' browsers request the badge image from the service.
 * **AI operator IP-range lists** — For verified-bot / spoof detection, the plugin fetches the public IP-range files that AI operators publish (e.g. openai.com, developers.google.com, bing.com, perplexity.ai) and caches them for 24h. Only the operator's own published list is requested; no visitor data is sent. This confirms that a request claiming to be a given bot really originates from that operator.
 
 You can disable analytics (and thus the range lookups) and the badge in the plugin settings.

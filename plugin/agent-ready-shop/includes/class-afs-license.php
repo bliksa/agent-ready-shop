@@ -19,7 +19,7 @@ class AFS_License {
 
 	/**
 	 * Ed25519 PUBLIC verification key (raw 32 bytes, base64). Safe to ship —
-	 * the matching PRIVATE key lives only on the Agent Ready Shop server, so a
+	 * the matching PRIVATE key lives only on the Welcomat server, so a
 	 * public plugin download cannot forge keys. Replace with your own key pair.
 	 */
 	const PUBLIC_KEY = '2Zell5zWOpfbYWrABOrOte+GLzo96tqtfABcE4/s3Ow=';

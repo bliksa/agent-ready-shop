@@ -50,8 +50,8 @@ class AFS_Admin {
 	 */
 	public function menu() {
 		add_menu_page(
-			__( 'Agent Ready Shop', 'agent-ready-shop' ),
-			__( 'Agent Shop', 'agent-ready-shop' ),
+			__( 'Welcomat', 'agent-ready-shop' ),
+			__( 'Welcomat', 'agent-ready-shop' ),
 			'manage_options',
 			'agent-ready-shop',
 			array( $this, 'render' ),
@@ -252,7 +252,7 @@ class AFS_Admin {
 				esc_url( AFS_Certificate::verify_url() ),
 				esc_html__( 'View public verification', 'agent-ready-shop' )
 			);
-			echo '<p class="description" style="margin:.2em 0">' . esc_html__( 'The badge shows the score from the live audit the Agent Ready Shop service runs against your public site (refreshed daily). It cannot be set from here.', 'agent-ready-shop' ) . '</p>';
+			echo '<p class="description" style="margin:.2em 0">' . esc_html__( 'The badge shows the score from the live audit the Welcomat service runs against your public site (refreshed daily). It cannot be set from here.', 'agent-ready-shop' ) . '</p>';
 			echo '<p style="margin:.6em 0 .2em"><strong>' . esc_html__( 'Preview:', 'agent-ready-shop' ) . '</strong></p>';
 			echo '<p>' . $embed . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url internally.
 			echo '<p style="margin:.6em 0 .2em"><strong>' . esc_html__( 'Embed code (paste anywhere):', 'agent-ready-shop' ) . '</strong></p>';
@@ -402,7 +402,7 @@ class AFS_Admin {
 		$icons  = array( 'ok' => 'yes-alt', 'warn' => 'warning', 'fail' => 'dismiss' );
 		?>
 		<div class="wrap afs-wrap">
-			<h1><span class="dashicons dashicons-rest-api" style="font-size:28px;height:28px;width:28px;vertical-align:-4px"></span> <?php esc_html_e( 'Agent Ready Shop', 'agent-ready-shop' ); ?></h1>
+			<h1><span class="dashicons dashicons-rest-api" style="font-size:28px;height:28px;width:28px;vertical-align:-4px"></span> <?php esc_html_e( 'Welcomat', 'agent-ready-shop' ); ?></h1>
 			<p class="description"><?php esc_html_e( 'Surfaces your catalog to AI shopping agents via structured data, a clean API, and discovery files.', 'agent-ready-shop' ); ?></p>
 
 			<?php $this->render_dashboard(); ?>
