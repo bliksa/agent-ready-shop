@@ -6,13 +6,16 @@
 export type Lang = 'en';
 
 const en = {
-  nav: { directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
+  nav: { product: 'WooCommerce plugin', directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
   common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', points: 'pts', tagline: 'The welcome mat for AI shopping agents' },
   hero: {
+    kicker: 'WordPress plugin for WooCommerce e-shops',
     title: 'Can bots buy from your store?',
-    leadA: 'AI shopping agents don’t click through your site — they read its files, feeds and APIs. Enter your store to see what they can ',
+    leadA: 'AI shopping agents don’t click through your e-shop — they read its files, feeds and APIs. Welcomat makes a WooCommerce store one they can ',
     leadHi: 'read, price and buy',
-    leadB: '.',
+    leadB: '. Check yours first:',
+    pluginLine: 'On WooCommerce?',
+    anyStore: 'The audit works on any e-shop; the plugin is for WooCommerce on WordPress.',
     urlLabel: 'Store address',
     placeholder: 'your-store.com',
     start: 'Start audit',
@@ -27,13 +30,15 @@ const en = {
   },
   checksSection: { title: 'What we check' },
   features: {
-    title: 'What the plugin adds',
+    title: 'The WooCommerce plugin',
     items: [
       { title: 'Readable', desc: 'It writes llms.txt, Product schema and your AI-crawler rules.' },
       { title: 'Queryable', desc: 'It serves a product feed and an API with live price and stock.' },
       { title: 'Buyable', desc: 'On Pro, agents price a basket and create an order that is ready to pay.' },
     ],
-    note: 'The plugin is for WooCommerce. The audit works on any store.',
+    note: 'Free for any WooCommerce store on WordPress 6+. Install it like any other plugin.',
+    trafficTitle: 'See what AI agents do in your shop',
+    trafficBody: 'The plugin counts every visit from ChatGPT, Perplexity, Claude and other agents, checks it really comes from them, and records what they searched for — including the searches your catalogue could not answer — and which pages they read. It all stays in your WordPress.',
   },
   scan: {
     title: 'Scanning store',

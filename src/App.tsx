@@ -12,6 +12,7 @@ import { Certificate } from './Certificate';
 import { Pricing } from './Pricing';
 import { Directory } from './Directory';
 import { PluginShots } from './PluginShots';
+import { AgentTraffic } from './AgentTraffic';
 import { normalizeDomain } from './utils/badge';
 import { useT } from './i18n';
 import { SectionHead, Dashes, DetectLabel, Logo, useReveal } from './ui';
@@ -127,7 +128,7 @@ function TopBar({ onHome, onPlugin, onDirectory, onNewAudit }: { onHome: () => v
         <div className="topbar-row">
           <button type="button" className="wordmark" onClick={onHome} aria-label={t.nav.home}>
             <Logo />
-            <span className="wordmark-tld">Agent Ready</span>
+            <span className="wordmark-tld">{t.nav.product}</span>
           </button>
           <div className="nav">
             <nav className="hidden md:flex items-center gap-[26px]">{links}</nav>
@@ -206,7 +207,8 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
       <section className="hero">
         <div className="hero-bg" style={{ backgroundImage: `url(${heroImage})` }} aria-hidden="true" />
         <Flaps text="AGENT READY" />
-        <h1 className="display display-md hero-title mt-8 md:mt-11 mb-5">{t.hero.title}</h1>
+        <p className="label mt-8 md:mt-11 mb-3"><span className="tag tag-clay mr-2">WooCommerce</span>{t.hero.kicker}</p>
+        <h1 className="display display-md hero-title mb-5">{t.hero.title}</h1>
         <div className="max-w-[620px]">
           <p className="lead hero-lead mb-8">
             {t.hero.leadA}<span className="hi whitespace-nowrap">{t.hero.leadHi}</span>{t.hero.leadB}
@@ -228,6 +230,11 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
               </div>
             )}
           </form>
+          <p className="small mt-5 mb-0">
+            <span style={{ color: 'var(--ink)' }}>{t.hero.pluginLine}</span>{' '}
+            <a href={withBase('/api/download-plugin')} className="link">{t.common.getPlugin}</a>
+          </p>
+          <p className="small mt-2 mb-0" style={{ color: 'var(--ink3)' }}>{t.hero.anyStore}</p>
         </div>
       </section>
 
@@ -262,6 +269,13 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <a href={withBase('/api/download-plugin')} className="btn btn-primary">{t.common.getPlugin}</a>
           <p className="small m-0">{t.features.note}</p>
+        </div>
+        <div className="mt-14 grid grid-cols-1 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-8 lg:gap-12 items-start">
+          <div>
+            <h3 className="display display-sm mb-3">{t.features.trafficTitle}</h3>
+            <p className="body m-0">{t.features.trafficBody}</p>
+          </div>
+          <AgentTraffic />
         </div>
       </section>
     </div>

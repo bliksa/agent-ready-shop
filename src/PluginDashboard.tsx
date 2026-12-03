@@ -65,7 +65,7 @@ export function PluginDashboard({ onExit }: PluginDashboardProps) {
         <div className="topbar-row px-4">
           <button type="button" className="wordmark" onClick={onExit} aria-label="Welcomat — home">
             <Logo />
-            <span className="wordmark-tld">Agent Ready</span>
+            <span className="wordmark-tld">WooCommerce plugin</span>
           </button>
           <div className="nav">
             <span className="label label-dim hidden sm:inline">Plugin demo · WP admin mock</span>
@@ -230,6 +230,7 @@ function TabTraffic({ analytics, set }: { analytics: boolean; set: Setter }) {
   const agents = [{ name: 'Google-Extended', n: 4112 }, { name: 'GPTBot', n: 1423 }, { name: 'PerplexityBot', n: 210 }, { name: 'ClaudeBot', n: 89 }];
   const refs = [{ name: 'ChatGPT', n: 320 }, { name: 'Perplexity', n: 76 }, { name: 'Gemini', n: 41 }];
   const pagesRead = [{ p: '/product/garmin-venu-3', n: 812 }, { p: '/shop', n: 604 }, { p: '/product/trail-shoes', n: 331 }];
+  const searches: [string, string, number, number][] = [['trail running shoes 42', 'ChatGPT-User', 214, 18], ['garmin venu 3', 'PerplexityBot', 131, 2], ['gore-tex jacket', 'ChatGPT-User', 74, 0], ['merino socks', 'PerplexityBot', 31, 0]];
   const cited = [{ p: '/product/garmin-venu-3', n: 142 }, { p: '/returns-policy', n: 58 }, { p: '/product/trail-shoes', n: 33 }];
   const total = agents.reduce((a, x) => a + x.n, 0);
   const verified = 5210, spoofed = 118;
@@ -282,6 +283,17 @@ function TabTraffic({ analytics, set }: { analytics: boolean; set: Setter }) {
               </table>
             </WpCard>
           </div>
+          <WpCard title="What agents searched for">
+            <p className="text-xs text-[#50575e] mt-0 mb-2">Searches AI agents ran on your store and through the product API. Rows in red found nothing — demand your catalogue does not meet yet.</p>
+            <table className="w-full text-left border-collapse">
+              <thead><tr className="text-[11px] text-[#8c8f94]"><th className="font-normal pb-1">Search</th><th className="font-normal">Most by</th><th className="font-normal text-right">Times</th><th className="font-normal text-right">Found</th></tr></thead>
+              <tbody>{searches.map(([q, by, n, found]) => (
+                <tr key={q} className="border-t border-[#f0f0f1]" style={found ? undefined : { background: '#fcf0f1' }}>
+                  <td className="py-2">“{q}”</td><td className="py-2 font-mono text-[12px] text-[#50575e]">{by}</td><td className="py-2 text-right">{n}</td>
+                  <td className="py-2 text-right font-semibold" style={{ color: found ? '#007017' : '#b32d2e' }}>{found || 'none'}</td>
+                </tr>))}</tbody>
+            </table>
+          </WpCard>
         </>
       ) : <WpCard><p className="m-0 text-[#50575e]">Analytics are turned off. Enable the toggle above to start recording AI traffic.</p></WpCard>}
     </div>
