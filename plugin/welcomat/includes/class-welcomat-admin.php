@@ -131,7 +131,8 @@ class Welcomat_Admin {
 		if ( class_exists( 'RankMath' ) ) {
 			$conflicts[] = 'Rank Math';
 		}
-		if ( $conflicts && ! Welcomat_Settings::get( 'disable_wc_schema' ) ) {
+		// Only Welcomat's own block can duplicate theirs; with it off there is nothing to warn about.
+		if ( $conflicts && Welcomat_Settings::get( 'enable_json_ld' ) ) {
 			$checks[] = array(
 				'label'  => __( 'Structured data conflicts', 'welcomat' ),
 				'status' => 'warn',
@@ -400,6 +401,13 @@ class Welcomat_Admin {
 					<tr>
 						<th scope="row"><label for="welcomat_llms_intro"><?php esc_html_e( 'llms.txt intro', 'welcomat' ); ?></label></th>
 						<td><textarea id="welcomat_llms_intro" name="welcomat_settings[llms_intro]" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Optional custom summary for AI agents…', 'welcomat' ); ?>"><?php echo esc_textarea( $settings['llms_intro'] ); ?></textarea></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="welcomat_contact_email"><?php esc_html_e( 'Contact e-mail for agents', 'welcomat' ); ?></label></th>
+						<td>
+							<input type="email" id="welcomat_contact_email" name="welcomat_settings[contact_email]" value="<?php echo esc_attr( $settings['contact_email'] ); ?>" class="regular-text">
+							<p class="description"><?php esc_html_e( 'Optional. Published in the agent manifest; leave empty to publish no address.', 'welcomat' ); ?></p>
+						</td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="welcomat_agents"><?php esc_html_e( 'Allowed AI agents', 'welcomat' ); ?></label></th>

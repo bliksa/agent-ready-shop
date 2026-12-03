@@ -27,6 +27,44 @@ class Welcomat_Pro_Checkout {
 	 */
 	public function hooks() {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		// WooCommerce cancels unpaid orders after the hold-stock time only for
+		// its own checkouts; agent orders that are never paid go the same way.
+		add_filter( 'woocommerce_cancel_unpaid_order', array( $this, 'cancel_unpaid' ), 10, 2 );
+		// Stores without stock management never run that job, so a daily sweep
+		// cancels agent orders still unpaid after two days.
+		add_action( self::CLEANUP_HOOK, array( $this, 'cancel_stale_orders' ) );
+		if ( ! wp_next_scheduled( self::CLEANUP_HOOK ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CLEANUP_HOOK );
+		}
+	}
+
+	const CLEANUP_HOOK = 'welcomat_pro_cancel_stale_orders';
+
+	/**
+	 * @param bool     $cancel Whether WooCommerce cancels this unpaid order.
+	 * @param WC_Order $order  Order.
+	 * @return bool
+	 */
+	public function cancel_unpaid( $cancel, $order ) {
+		return $cancel || ( $order instanceof WC_Order && 'welcomat' === $order->get_created_via() );
+	}
+
+	/**
+	 * Cancel agent orders that have waited for payment for more than two days.
+	 */
+	public function cancel_stale_orders() {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return;
+		}
+		$orders = wc_get_orders( array(
+			'status'       => 'pending',
+			'created_via'  => 'welcomat',
+			'date_created' => '<' . ( time() - 2 * DAY_IN_SECONDS ),
+			'limit'        => 200,
+		) );
+		foreach ( $orders as $order ) {
+			$order->update_status( 'cancelled', 'Unpaid agent order cancelled after two days.' );
+		}
 	}
 
 	/**
@@ -107,9 +145,10 @@ class Welcomat_Pro_Checkout {
 			return $this->allow( 'q_' . $ip, (int) apply_filters( 'welcomat_quote_limit', 60 ), 10 * MINUTE_IN_SECONDS ) ? null : $limited;
 		}
 		// Unpaid orders are cheap to create and costly to clean up: throttle each
-		// client hard and cap the whole store, so a proxy-wide shared IP or a
-		// rotating one cannot flood the order list.
-		if ( ! $this->allow( 'o_' . $ip, (int) apply_filters( 'welcomat_checkout_limit', 10 ), 10 * MINUTE_IN_SECONDS ) ) {
+		// client hard and cap the whole store, so a rotating IP cannot flood the
+		// order list. One address gets a small share of the store cap, or a single
+		// client could use it all up and lock every other agent out.
+		if ( ! $this->allow( 'o_' . $ip, (int) apply_filters( 'welcomat_checkout_limit', 5 ), HOUR_IN_SECONDS ) ) {
 			return $limited;
 		}
 		if ( ! $this->allow( 'o_all', (int) apply_filters( 'welcomat_checkout_hourly_cap', 60 ), HOUR_IN_SECONDS ) ) {
@@ -168,9 +207,16 @@ class Welcomat_Pro_Checkout {
 				}
 			} elseif ( ! $product->is_type( 'simple' ) ) {
 				// Variable, grouped and external products cannot be bought as such.
+				if ( $product->is_type( 'variable' ) ) {
+					return new WP_Error(
+						'welcomat_variation_required',
+						$product->get_name() . ' is a variable product: pass the id of one of its variations (see "variations" in GET products/' . $id . ').',
+						array( 'status' => 400, 'product_id' => $id, 'type' => 'variable' )
+					);
+				}
 				return new WP_Error(
-					'welcomat_variation_required',
-					$product->get_name() . ' cannot be ordered directly. For a variable product pass the id of one of its variations (see "variations" in GET products/' . $id . ').',
+					'welcomat_not_orderable',
+					$product->get_name() . ' cannot be ordered here (' . $product->get_type() . ' product). Order its individual products, or follow its url for an external one.',
 					array( 'status' => 400, 'product_id' => $id, 'type' => $product->get_type() )
 				);
 			}
@@ -360,9 +406,14 @@ class Welcomat_Pro_Checkout {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function checkout( WP_REST_Request $request ) {
-		// Validate everything that needs no order before spending a rate-limit slot.
+		// Validate everything that needs no order before spending an order slot.
 		if ( ! Welcomat_Pro_License::can( 'ck' ) || ! function_exists( 'wc_get_product' ) ) {
 			return $this->guard( true );
+		}
+		// Pricing items and shipping costs real work, so it shares the quote budget.
+		$gate = $this->guard( false );
+		if ( $gate ) {
+			return $gate;
 		}
 		$email = sanitize_email( (string) $request->get_param( 'email' ) );
 		if ( ! $email || ! is_email( $email ) ) {

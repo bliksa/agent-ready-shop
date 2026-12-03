@@ -35,7 +35,7 @@ class Welcomat_Discovery {
 				break;
 			case '/agent-shop-feed.xml':
 				if ( Welcomat_Settings::get( 'enable_xml_feed' ) ) {
-					$this->output( 'application/xml; charset=utf-8', $this->xml_feed() );
+					$this->output( 'application/xml; charset=utf-8', $this->cached_xml_feed() );
 				}
 				break;
 		}
@@ -105,7 +105,8 @@ class Welcomat_Discovery {
 			'rate_limits'   => Welcomat_Settings::get( 'enable_rate_limit' ) ? ( new Welcomat_Rate_Limiter() )->advertised_limits() : null,
 			'documentation' => home_url( '/llms.txt' ),
 			'policies'      => self::policies(),
-			'contact'       => get_option( 'admin_email' ) ? array( 'email' => get_option( 'admin_email' ) ) : null,
+			// Published only when the merchant enters an address for agents.
+			'contact'       => Welcomat_Settings::get( 'contact_email' ) ? array( 'email' => Welcomat_Settings::get( 'contact_email' ) ) : null,
 		);
 
 		/**
@@ -210,6 +211,38 @@ class Welcomat_Discovery {
 	}
 
 	/**
+	 * The feed loads every product, so it is kept for the feed-cache time. The
+	 * cache version changes when a product or the settings are saved.
+	 *
+	 * @return string
+	 */
+	private function cached_xml_feed() {
+		$ttl = (int) Welcomat_Settings::get( 'cache_ttl' );
+		if ( $ttl <= 0 ) {
+			return $this->xml_feed();
+		}
+		$key  = 'welcomat_xml_' . get_option( 'welcomat_cache_version', 1 );
+		$body = get_transient( $key );
+		if ( ! is_string( $body ) ) {
+			$body = $this->xml_feed();
+			set_transient( $key, $body, $ttl );
+		}
+		return $body;
+	}
+
+	/**
+	 * Text for an XML element. Product texts hold HTML entities such as &nbsp;
+	 * that XML does not define, so they are decoded first and re-escaped for XML.
+	 *
+	 * @param string $text Text, possibly with HTML.
+	 * @return string
+	 */
+	private static function xml_text( $text ) {
+		$text = html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return htmlspecialchars( $text, ENT_XML1 | ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
 	 * Build a Google Merchant-style RSS 2.0 product feed.
 	 *
 	 * @return string
@@ -221,9 +254,9 @@ class Welcomat_Discovery {
 		$xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		$xml .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">' . "\n";
 		$xml .= "  <channel>\n";
-		$xml .= '    <title>' . esc_html( get_bloginfo( 'name' ) ) . "</title>\n";
+		$xml .= '    <title>' . self::xml_text( get_bloginfo( 'name' ) ) . "</title>\n";
 		$xml .= '    <link>' . esc_url( home_url( '/' ) ) . "</link>\n";
-		$xml .= '    <description>' . esc_html( get_bloginfo( 'description' ) ) . "</description>\n";
+		$xml .= '    <description>' . self::xml_text( get_bloginfo( 'description' ) ) . "</description>\n";
 
 		if ( function_exists( 'wc_get_products' ) ) {
 			$products = wc_get_products( array(
@@ -234,7 +267,7 @@ class Welcomat_Discovery {
 			$currency = get_woocommerce_currency();
 
 			foreach ( $products as $product ) {
-				if ( ! $product->is_visible() ) {
+				if ( ! $product->is_visible() || post_password_required( $product->get_id() ) ) {
 					continue;
 				}
 				$price = $product->get_price();
@@ -248,9 +281,9 @@ class Welcomat_Discovery {
 				}
 
 				$xml .= "    <item>\n";
-				$xml .= '      <g:id>' . esc_html( $product->get_sku() ?: (string) $product->get_id() ) . "</g:id>\n";
-				$xml .= '      <g:title>' . esc_html( $product->get_name() ) . "</g:title>\n";
-				$xml .= '      <g:description>' . esc_html( wp_strip_all_tags( $product->get_short_description() ?: $product->get_description() ) ) . "</g:description>\n";
+				$xml .= '      <g:id>' . self::xml_text( $product->get_sku() ?: (string) $product->get_id() ) . "</g:id>\n";
+				$xml .= '      <g:title>' . self::xml_text( $product->get_name() ) . "</g:title>\n";
+				$xml .= '      <g:description>' . self::xml_text( $product->get_short_description() ?: $product->get_description() ) . "</g:description>\n";
 				$xml .= '      <g:link>' . esc_url( get_permalink( $product->get_id() ) ) . "</g:link>\n";
 				if ( $image ) {
 					$xml .= '      <g:image_link>' . esc_url( $image ) . "</g:image_link>\n";
@@ -259,7 +292,7 @@ class Welcomat_Discovery {
 				$xml .= '      <g:price>' . esc_html( wc_format_decimal( $price, 2 ) . ' ' . $currency ) . "</g:price>\n";
 				$xml .= "      <g:condition>new</g:condition>\n";
 				if ( method_exists( $product, 'get_global_unique_id' ) && $product->get_global_unique_id() ) {
-					$xml .= '      <g:gtin>' . esc_html( $product->get_global_unique_id() ) . "</g:gtin>\n";
+					$xml .= '      <g:gtin>' . self::xml_text( $product->get_global_unique_id() ) . "</g:gtin>\n";
 				}
 				$xml .= "    </item>\n";
 			}

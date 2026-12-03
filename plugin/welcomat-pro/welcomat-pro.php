@@ -7,6 +7,7 @@
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  welcomat, woocommerce
+ * Update URI:        https://www.godot.sk/ashop/
  * Author:            Welcomat
  * Author URI:        https://www.godot.sk/ashop/
  * License:           GPL-2.0-or-later
@@ -146,6 +147,16 @@ final class Welcomat_Pro {
 	}
 }
 add_action( 'welcomat_loaded', array( 'Welcomat_Pro', 'boot' ) );
+
+/**
+ * Stop the daily sweep of unpaid agent orders when Pro is switched off.
+ */
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		wp_clear_scheduled_hook( 'welcomat_pro_cancel_stale_orders' );
+	}
+);
 
 /**
  * Declare compatibility with WooCommerce High-Performance Order Storage: the

@@ -2,10 +2,15 @@
 /**
  * Rate limiting for the agentic REST layer.
  *
- * Design principles (see implementation brief):
+ * Design principles:
  *  - A 429 is an instruction ("wait N seconds"), never a bare rejection.
- *  - The money path (checkout with a mandate/session) is NEVER hard-throttled.
- *  - Per (agent_id, class) token buckets, never a single flat per-IP bucket.
+ *  - Checkout gets the largest budget, and a logged-in customer is never throttled.
+ *  - Per (client, class) token buckets. The full budget goes only to what the
+ *    site can verify: a crawler whose IP is in its operator's published ranges,
+ *    or a logged-in user. Anything a client merely claims about itself (an agent
+ *    id, an unchecked signature or Authorization header, the User-Agent) is
+ *    ignored, or changing it would buy a fresh budget.
+ *  - Unverified clients share one bucket per IP address.
  *  - Buckets live in a persistent object cache; MySQL transients are a loudly
  *    flagged degraded fallback only.
  *  - Circuit breaker applies to `discovery` only, never cart/checkout.
@@ -64,7 +69,6 @@ class Welcomat_Rate_Limiter {
 				'limit_per_min'  => $b['limit'],
 				'burst'          => $b['burst'],
 				'anonymous_pct'  => (int) ( self::ANON_FACTOR * 100 ),
-				'money_path_exempt' => ( 'checkout' === $class ),
 			);
 		}
 		return $out;
@@ -93,7 +97,7 @@ class Welcomat_Rate_Limiter {
 
 		$class = $this->classify( $route );
 
-		// Golden rule: money-path requests with a mandate/session are exempt.
+		// A logged-in customer finishing a purchase is never held up.
 		if ( 'checkout' === $class && $this->in_the_money( $request ) ) {
 			return $result;
 		}
@@ -197,41 +201,34 @@ class Welcomat_Rate_Limiter {
 	}
 
 	/**
-	 * Is this request "in the money" (mandate / active checkout session)?
+	 * Is this a checkout the site has authenticated? Only a logged-in user
+	 * counts: headers, cookies and mandates a client sends are not checked
+	 * here, so they cannot exempt anyone. A payment integration that does verify
+	 * a mandate can say so through the filter.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return bool
 	 */
 	private function in_the_money( $request ) {
-		$has_auth    = (bool) $request->get_header( 'authorization' );
-		$has_mandate = (bool) ( $request->get_param( 'mandate' ) || $request->get_header( 'x-ap2-mandate' ) );
-		$has_session = false;
-		foreach ( array_keys( (array) $_COOKIE ) as $ck ) {
-			if ( 0 === strpos( $ck, 'wp_woocommerce_session_' ) ) {
-				$has_session = true;
-				break;
-			}
-		}
-		return (bool) apply_filters( 'welcomat_rate_limit_in_the_money', $has_auth || $has_mandate || $has_session, $request );
+		return (bool) apply_filters( 'welcomat_rate_limit_in_the_money', is_user_logged_in(), $request );
 	}
 
 	/**
-	 * Resolve [ agent_id, verified ]. Verified = signed/authenticated agent.
+	 * Resolve [ client_id, verified ]. Verified = a logged-in user, or a crawler
+	 * whose IP matches its operator's published ranges.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return array{0:string,1:bool}
 	 */
 	private function identify( $request ) {
-		$sig   = $request->get_header( 'signature' ) ?: $request->get_header( 'x-agent-signature' );
-		$auth  = $request->get_header( 'authorization' );
-		$agent = $request->get_header( 'x-agent-id' ) ?: $request->get_param( 'agent_id' );
-
-		if ( $sig || $auth || $agent ) {
-			$seed = $sig ? $sig : ( $auth ? $auth : $agent );
-			return array( 'a_' . substr( md5( (string) $seed ), 0, 12 ), true );
+		if ( is_user_logged_in() ) {
+			return array( 'u_' . get_current_user_id(), true );
 		}
 
+		// Behind a reverse proxy or CDN, REMOTE_ADDR is the proxy: supply the real
+		// address from the header your proxy sets through this filter.
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip = (string) apply_filters( 'welcomat_client_ip', $ip );
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 
 		// A crawler whose IP is confirmed against its operator's published ranges
@@ -247,7 +244,7 @@ class Welcomat_Rate_Limiter {
 			return array( 'bot_' . substr( md5( $label . '|' . $ip ), 0, 12 ), true );
 		}
 
-		return array( 'anon_' . substr( md5( $ip . '|' . $ua ), 0, 12 ), false );
+		return array( 'anon_' . substr( md5( $ip ), 0, 12 ), false );
 	}
 
 	/**

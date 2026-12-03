@@ -23,7 +23,7 @@ More and more shoppers ask ChatGPT, Claude, Gemini or Perplexity what to buy. Th
 * **Product JSON-LD** – Schema.org Product with price or price range, availability, SKU, GTIN, brand, image and rating. Many block themes print none; WooCommerce's own output can be switched off to avoid duplicates.
 * **robots.txt** – one group that welcomes the AI agents you list and keeps them out of the admin, cart, checkout and account pages. Optionally block model-training crawlers while still welcoming shopping agents.
 * **AI-traffic analytics** – which agents visit, which pages they read, which pages AI assistants send visitors to, what agents searched for and which searches found nothing. Claimed bots are checked against the operators' published IP ranges, so a fake "GPTBot" shows as spoofed. Stored in your database only; ordinary visitors are never recorded.
-* **Rate limiting for agents** – per-agent limits on the agent API with clear 429 responses. Checkout requests are never throttled.
+* **Rate limiting for agents** – limits on the agent API with clear 429 responses (`Retry-After` and `X-RateLimit-*` headers). Crawlers verified against their operators' IP ranges get the full budget; other clients get a smaller one per IP address.
 
 Everything listed here is free and has no limits.
 
@@ -80,6 +80,10 @@ Switch off both analytics and rate limiting in the settings and these requests s
 * JSON-LD: price ranges for variable products, brand, no empty SKU; safe against `</script>` in product names.
 * The agent manifest link no longer uses `rel="manifest"` (reserved for web app manifests).
 * Admin notices only on the plugin list and Welcomat's page.
+* The manifest publishes a contact e-mail only when one is entered in the settings (it used to publish the admin e-mail).
+* Product API: hidden and password-protected products are left out; ordering by price, popularity and rating works; unknown query parameters no longer create cache entries.
+* XML feed: valid with HTML entities such as `&nbsp;` in descriptions, and cached for the feed-cache time.
+* Rate limiting: the full budget goes only to verified crawlers and logged-in users; other clients share one budget per IP address.
 
 = 1.0.0 =
 * First release.

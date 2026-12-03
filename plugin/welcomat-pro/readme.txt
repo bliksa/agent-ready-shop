@@ -27,3 +27,5 @@ Welcomat Pro needs the free [Welcomat](https://wordpress.org/plugins/welcomat/) 
 
 = 1.1.0 =
 * First release as a separate add-on.
+* Agent orders that are never paid are cancelled like WooCommerce's own (after the hold-stock time), or after two days on stores without stock management.
+* Checkout limits: 5 orders per hour per client address, 60 per hour for the store.

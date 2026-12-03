@@ -102,7 +102,13 @@ class WELCOMAT_REST_API {
 
 		// Serve from cache when enabled.
 		$ttl       = (int) Welcomat_Settings::get( 'cache_ttl' );
-		$cache_key = 'welcomat_feed_' . get_option( 'welcomat_cache_version', 1 ) . '_' . md5( wp_json_encode( $request->get_params() ) );
+		// Key on the declared arguments only: unknown query parameters must not
+		// create a new cache entry each (an easy way to fill the options table).
+		$key_args = array();
+		foreach ( array( 'search', 'category', 'in_stock', 'min_price', 'max_price', 'per_page', 'page', 'orderby', 'order' ) as $arg ) {
+			$key_args[ $arg ] = $request->has_param( $arg ) ? $request[ $arg ] : null;
+		}
+		$cache_key = 'welcomat_feed_' . get_option( 'welcomat_cache_version', 1 ) . '_' . md5( wp_json_encode( $key_args ) );
 		if ( $ttl > 0 ) {
 			$cached = get_transient( $cache_key );
 			if ( is_array( $cached ) ) {
@@ -118,13 +124,29 @@ class WELCOMAT_REST_API {
 		$per_page = (int) $request['per_page'];
 
 		$args = array(
-			'status'   => 'publish',
-			'limit'    => $per_page,
-			'page'     => $request['page'],
-			'paginate' => true,
-			'orderby'  => $request['orderby'],
-			'order'    => strtoupper( $request['order'] ),
+			'status'       => 'publish',
+			'limit'        => $per_page,
+			'page'         => $request['page'],
+			'paginate'     => true,
+			'order'        => strtoupper( $request['order'] ),
+			// The same products a shopper can find: hidden ones and password-protected
+			// ones stay out, as in WooCommerce's own Store API.
+			'visibility'   => empty( $request['search'] ) ? 'catalog' : 'search',
+			'has_password' => false,
 		);
+		// wc_get_products() orders only by post fields; price, sales and rating
+		// live in product meta, so those are sorted as numeric meta values.
+		$meta_order = array(
+			'price'      => '_price',
+			'popularity' => 'total_sales',
+			'rating'     => '_wc_average_rating',
+		);
+		if ( isset( $meta_order[ $request['orderby'] ] ) ) {
+			$args['orderby']  = 'meta_value_num';
+			$args['meta_key'] = $meta_order[ $request['orderby'] ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by price/sales/rating needs the meta value.
+		} else {
+			$args['orderby'] = $request['orderby'];
+		}
 
 		if ( ! empty( $request['search'] ) ) {
 			$args['s'] = $request['search'];
@@ -188,7 +210,7 @@ class WELCOMAT_REST_API {
 		}
 
 		$product = wc_get_product( (int) $request['id'] );
-		if ( ! $product || 'publish' !== $product->get_status() ) {
+		if ( ! $product || 'publish' !== $product->get_status() || 'hidden' === $product->get_catalog_visibility() || post_password_required( $product->get_id() ) ) {
 			return new WP_Error( 'welcomat_not_found', 'Product not found.', array( 'status' => 404 ) );
 		}
 

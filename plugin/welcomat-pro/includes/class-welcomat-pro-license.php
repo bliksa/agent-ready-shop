@@ -195,7 +195,12 @@ class Welcomat_Pro_License {
 		if ( $bound === $site ) {
 			return true;
 		}
-		$is_local = 'localhost' === $site || (bool) preg_match( '/\.(test|local|localhost|invalid)$/', $site ) || (bool) filter_var( $site, FILTER_VALIDATE_IP );
+		// Only addresses no public store can have: a public IP is a real shop
+		// reached without a domain name and must carry its own key.
+		$ip       = trim( $site, '[]' );
+		$is_ip    = (bool) filter_var( $ip, FILTER_VALIDATE_IP );
+		$is_local = 'localhost' === $site || (bool) preg_match( '/\.(test|local|localhost|invalid)$/', $site )
+			|| ( $is_ip && ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) );
 		return (bool) apply_filters( 'welcomat_license_domain_matches', $is_local, $bound, $site );
 	}
 

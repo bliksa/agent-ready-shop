@@ -27,6 +27,7 @@ class Welcomat_Settings {
 			'enable_rate_limit'   => 1,
 			'block_training_bots' => 0,
 			'llms_intro'          => '',
+			'contact_email'       => '',
 			'allowed_agents'      => "GPTBot\nOAI-SearchBot\nChatGPT-User\nClaudeBot\nClaude-SearchBot\nClaude-User\nPerplexityBot\nPerplexity-User\nGoogle-Extended\nApplebot-Extended",
 		);
 	}
@@ -88,6 +89,7 @@ class Welcomat_Settings {
 		$out['block_training_bots'] = empty( $input['block_training_bots'] ) ? 0 : 1;
 		$out['llms_intro']          = sanitize_textarea_field( $input['llms_intro'] ?? '' );
 		$out['allowed_agents']      = sanitize_textarea_field( $input['allowed_agents'] ?? '' );
+		$out['contact_email']       = sanitize_email( $input['contact_email'] ?? '' );
 		// Cached feeds and API pages must reflect the new settings at once.
 		update_option( 'welcomat_cache_version', (int) get_option( 'welcomat_cache_version', 1 ) + 1, false );
 		return $out;
