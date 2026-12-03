@@ -106,6 +106,9 @@ class AFS_REST_API {
 		if ( $ttl > 0 ) {
 			$cached = get_transient( $cache_key );
 			if ( is_array( $cached ) ) {
+				if ( ! empty( $request['search'] ) ) {
+					AFS_Analytics::note_search( $request['search'], (int) ( $cached['total'] ?? 0 ) );
+				}
 				$response = rest_ensure_response( $cached );
 				$response->header( 'X-AFS-Cache', 'HIT' );
 				return $response;
@@ -138,6 +141,9 @@ class AFS_REST_API {
 		}
 
 		$results  = wc_get_products( $args );
+		if ( ! empty( $request['search'] ) ) {
+			AFS_Analytics::note_search( $request['search'], (int) $results->total );
+		}
 		$products = array();
 		foreach ( $results->products as $product ) {
 			$normalized = $this->normalize_product( $product );

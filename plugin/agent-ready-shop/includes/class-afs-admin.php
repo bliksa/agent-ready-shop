@@ -328,6 +328,8 @@ class AFS_Admin {
 			// Pages agents read / pages AI cites.
 			$this->mini_list( __( 'Top pages read by agents', 'agent-ready-shop' ), array_slice( $sum['pages'], 0, 4, true ) );
 			$this->mini_list( __( 'Pages cited by AI assistants', 'agent-ready-shop' ), array_slice( $sum['cited'], 0, 4, true ) );
+			$this->mini_list( __( 'What agents searched for', 'agent-ready-shop' ), array_slice( $sum['searches'], 0, 6, true ) );
+			$this->mini_list( __( 'Searches that found nothing', 'agent-ready-shop' ), array_slice( $sum['misses'], 0, 4, true ) );
 
 			if ( ! empty( $sum['referrals'] ) ) {
 				echo '<p style="margin:.8em 0 .2em;color:#50575e">' . esc_html__( 'Referrals from AI assistants:', 'agent-ready-shop' ) . '</p>';

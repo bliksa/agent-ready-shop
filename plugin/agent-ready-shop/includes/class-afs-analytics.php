@@ -3,8 +3,11 @@
  * AI traffic analytics.
  *
  * Records front-end requests that come from known AI agents (by User-Agent) or
- * are referred from AI assistants (by Referer), keeping a rolling 30-day tally.
- * Normal human traffic never matches, so nothing else is logged.
+ * are referred from AI assistants (by Referer), keeping a rolling 30-day tally:
+ * which agents came, which pages they read, which pages AI assistants cite, and
+ * what agents searched for (the store search and the agent product API), with
+ * the searches that found nothing. Normal human traffic never matches, so
+ * nothing else is logged; search terms are only kept for AI agents.
  *
  * @package AgentReadyShop
  */
@@ -14,6 +17,9 @@ defined( 'ABSPATH' ) || exit;
 class AFS_Analytics {
 
 	const OPTION = 'afs_analytics';
+
+	/** The AI agent behind the current request, if any (set by maybe_record). */
+	private static $agent = '';
 	const DAYS   = 30;
 
 	/** User-Agent substring => canonical agent label. */
@@ -66,7 +72,8 @@ class AFS_Analytics {
 		$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
 		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
 
-		$agent = $this->match( $ua, self::AGENTS );
+		$agent       = $this->match( $ua, self::AGENTS );
+		self::$agent = $agent; // note_search() counts searches only for AI agents
 		$src   = $ref ? $this->match( $ref, self::REFERRERS ) : '';
 		if ( ! $agent && ! $src ) {
 			return;
@@ -78,14 +85,14 @@ class AFS_Analytics {
 		$data  = (array) get_option( self::OPTION, array() );
 		$today = gmdate( 'Y-m-d' );
 		if ( empty( $data[ $today ] ) ) {
-			$data[ $today ] = array( 'total' => 0, 'agents' => array(), 'referrals' => array(), 'pages' => array(), 'cited' => array(), 'verified' => 0, 'spoofed' => 0 );
+			$data[ $today ] = self::empty_day();
 		}
 
 		$data[ $today ]['total']++;
 		if ( $agent ) {
 			$data[ $today ]['agents'][ $agent ] = ( $data[ $today ]['agents'][ $agent ] ?? 0 ) + 1;
 			// Which pages agents actually read.
-			$this->bump( $data[ $today ]['pages'], $path );
+			self::bump( $data[ $today ]['pages'], $path );
 
 			// Verified-bot / spoof detection (real operator IP?).
 			$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
@@ -99,7 +106,7 @@ class AFS_Analytics {
 		if ( $src ) {
 			$data[ $today ]['referrals'][ $src ] = ( $data[ $today ]['referrals'][ $src ] ?? 0 ) + 1;
 			// Which pages AI assistants cite (human landed here from a citation).
-			$this->bump( $data[ $today ]['cited'], $path );
+			self::bump( $data[ $today ]['cited'], $path );
 		}
 
 		// Prune anything older than the rolling window.
@@ -110,6 +117,46 @@ class AFS_Analytics {
 			}
 		}
 
+		update_option( self::OPTION, $data, false );
+
+		// A search on the storefront (?s=). Searches through the agent product API are
+		// noted by the API itself, which also knows whether anything was found.
+		if ( $agent && isset( $_GET['s'] ) && ! isset( $_GET['rest_route'] ) && false === strpos( $path, '/wp-json/' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tally.
+			self::note_search( wp_unslash( $_GET['s'] ), null ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in note_search().
+		}
+	}
+
+	/** A fresh day row. */
+	private static function empty_day() {
+		return array( 'total' => 0, 'agents' => array(), 'referrals' => array(), 'pages' => array(), 'cited' => array(), 'searches' => array(), 'searchers' => array(), 'pairs' => array(), 'misses' => array(), 'verified' => 0, 'spoofed' => 0 );
+	}
+
+	/**
+	 * Count what an AI agent searched for. Called for storefront searches and by the
+	 * agent product API; does nothing for people or when analytics are off.
+	 *
+	 * @param string   $term  The search as typed.
+	 * @param int|null $found How many products it found, or null when unknown.
+	 */
+	public static function note_search( $term, $found ) {
+		if ( '' === self::$agent ) {
+			return;
+		}
+		$term = trim( preg_replace( '/\s+/', ' ', sanitize_text_field( (string) $term ) ) );
+		$term = function_exists( 'mb_strtolower' ) ? mb_substr( mb_strtolower( $term ), 0, 60 ) : strtolower( substr( $term, 0, 60 ) );
+		if ( '' === $term ) {
+			return;
+		}
+		$data  = (array) get_option( self::OPTION, array() );
+		$today = gmdate( 'Y-m-d' );
+		$row   = array_merge( self::empty_day(), (array) ( $data[ $today ] ?? array() ) );
+		self::bump( $row['searches'], $term );
+		$row['searchers'][ self::$agent ] = ( $row['searchers'][ self::$agent ] ?? 0 ) + 1;
+		self::bump( $row['pairs'], self::$agent . "\t" . $term ); // who searched for what
+		if ( 0 === $found ) {
+			self::bump( $row['misses'], $term ); // demand the store does not meet
+		}
+		$data[ $today ] = $row;
 		update_option( self::OPTION, $data, false );
 	}
 
@@ -136,7 +183,7 @@ class AFS_Analytics {
 	}
 
 	/** Increment a counter map, keeping it bounded to the 40 busiest keys. */
-	private function bump( &$map, $key ) {
+	private static function bump( &$map, $key ) {
 		$map[ $key ] = ( $map[ $key ] ?? 0 ) + 1;
 		if ( count( $map ) > 60 ) {
 			arsort( $map );
@@ -158,6 +205,10 @@ class AFS_Analytics {
 		$referrals = array();
 		$pages     = array();
 		$cited     = array();
+		$searches  = array();
+		$searchers = array();
+		$misses    = array();
+		$pairs     = array();
 		$series    = array();
 
 		$acc = function ( &$dst, $rows ) {
@@ -176,12 +227,20 @@ class AFS_Analytics {
 			$acc( $referrals, $row['referrals'] ?? array() );
 			$acc( $pages, $row['pages'] ?? array() );
 			$acc( $cited, $row['cited'] ?? array() );
+			$acc( $searches, $row['searches'] ?? array() );
+			$acc( $searchers, $row['searchers'] ?? array() );
+			$acc( $misses, $row['misses'] ?? array() );
+			$acc( $pairs, $row['pairs'] ?? array() );
 		}
 
 		arsort( $agents );
 		arsort( $referrals );
 		arsort( $pages );
 		arsort( $cited );
+		arsort( $searches );
+		arsort( $searchers );
+		arsort( $misses );
+		arsort( $pairs );
 
 		return array(
 			'total'     => $total,
@@ -191,6 +250,10 @@ class AFS_Analytics {
 			'referrals' => $referrals,
 			'pages'     => $pages,
 			'cited'     => $cited,
+			'searches'  => $searches,
+			'searchers' => $searchers,
+			'misses'    => $misses,
+			'pairs'     => $pairs, // "agent<TAB>term" => count
 			'days'      => $series,
 		);
 	}
@@ -206,7 +269,7 @@ class AFS_Analytics {
 		$out .= 'summary,total,' . (int) $s['total'] . "\n";
 		$out .= 'summary,verified,' . (int) $s['verified'] . "\n";
 		$out .= 'summary,spoofed,' . (int) $s['spoofed'] . "\n";
-		foreach ( array( 'agents', 'referrals', 'pages', 'cited' ) as $metric ) {
+		foreach ( array( 'agents', 'referrals', 'pages', 'cited', 'searches', 'searchers', 'pairs', 'misses' ) as $metric ) {
 			foreach ( $s[ $metric ] as $k => $v ) {
 				$out .= $metric . ',"' . str_replace( '"', '""', (string) $k ) . '",' . (int) $v . "\n";
 			}
