@@ -193,7 +193,9 @@ async function findProductUrl(xml: string): Promise<string | null> {
   let locs = extractLocs(xml);
   // Sitemap index → descend into the most product-looking child.
   if (locs.length && locs.every(l => /\.xml(\?|$)/i.test(l))) {
-    const child = locs.find(l => /product|produkt|item|shop/i.test(l)) || locs[0];
+    // "sitemap" itself contains "item", so it is taken out before matching; product sitemaps win over shop ones.
+    const name = (l: string) => { try { return new URL(l).pathname.replace(/sitemap/ig, ''); } catch { return l; } };
+    const child = locs.find(l => /product|produkt|tovar|zbozi/i.test(name(l))) || locs.find(l => /item|shop|catalog|katalog/i.test(name(l))) || locs[0];
     const res = await fetchText(child, 8000, 1);
     locs = res && res.ok ? extractLocs(res.text) : [];
   }
@@ -333,6 +335,7 @@ async function runAudit(targetUrl: string, clientIp = 'local'): Promise<AuditDat
   const manJson = jsonOf(man);
   let manApi = false;     // the manifest's product API works
   let manCatalog = false; // … and lists at least one product
+  let manProduct: string | null = null; // … whose page can stand in for a sitemap
   const apiUrl = manJson?.endpoints?.products;
   if (typeof apiUrl === 'string') {
     try {
@@ -340,7 +343,10 @@ async function runAudit(targetUrl: string, clientIp = 'local'): Promise<AuditDat
       if (u.hostname === new URL(origin).hostname) {
         u.searchParams.set('per_page', '1');
         const list = jsonOf(await fetchText(u.href, 8000, 1));
-        if (list && Array.isArray(list.products)) { manApi = true; manCatalog = list.products.length > 0; }
+        if (list && Array.isArray(list.products)) {
+          manApi = true; manCatalog = list.products.length > 0;
+          if (typeof list.products[0]?.url === 'string') manProduct = list.products[0].url;
+        }
       }
     } catch { /* not a URL */ }
   }
@@ -356,8 +362,12 @@ async function runAudit(targetUrl: string, clientIp = 'local'): Promise<AuditDat
 
   // 3) Homepage rarely carries Product schema — audit a real product page from the sitemap.
   let productPage: string | null = null;
-  if (!s.schema.pass && sitemapValid) {
-    productPage = await findProductUrl(sitemap!.text);
+  // Without a usable sitemap (PrestaShop has none at /sitemap.xml), the first product the
+  // manifest's API lists is a real product page too, if it is on the same host.
+  if (!s.schema.pass && (sitemapValid || manProduct)) {
+    productPage = sitemapValid ? await findProductUrl(sitemap!.text) : null;
+    const sameHost = (u: string) => { try { return new URL(u).host === new URL(origin).host; } catch { return false; } };
+    if ((!productPage || !/\/(product|produkt|p|item|dp)\/|\.html$/i.test(productPage)) && manProduct && sameHost(manProduct)) productPage = manProduct;
     if (productPage) {
       const pp = await fetchText(productPage, 10000, 1);
       if (pp && pp.ok) {
@@ -541,6 +551,29 @@ async function startServer() {
   });
 
   // ---- Download the real plugin (zipped from disk, without the vendor license tools) ----
+  // ---- The PrestaShop module, zipped from disk as welcomat/ ----
+  router.get(['/api/download-prestashop', '/welcomat-prestashop.zip'], async (_req, res) => {
+    try {
+      const root = path.join(process.cwd(), 'plugin', 'prestashop', 'welcomat');
+      if (!fs.existsSync(root)) return res.status(404).json({ error: 'Module source not found' });
+      const zip = new JSZip();
+      const walk = (dir: string, base: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const abs = path.join(dir, entry.name);
+          const rel = path.posix.join(base, entry.name);
+          if (entry.isDirectory()) walk(abs, rel); else zip.file(rel, fs.readFileSync(abs));
+        }
+      };
+      walk(root, 'welcomat');
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', 'attachment; filename="welcomat-prestashop.zip"');
+      res.send(await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+    } catch (e) {
+      console.error('Module zip failed', e);
+      res.status(500).json({ error: 'Could not build module zip' });
+    }
+  });
+
   router.get(['/api/download-plugin', '/agent-ready-shop.zip'], async (_req, res) => {
     try {
       const root = path.join(process.cwd(), 'plugin', 'agent-ready-shop');

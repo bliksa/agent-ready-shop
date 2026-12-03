@@ -504,11 +504,14 @@ function ars_is_xml_url( $l ) {
 function ars_find_product_url( $xml ) {
 	$locs = ars_extract_locs( $xml );
 	if ( $locs && count( array_filter( $locs, 'ars_is_xml_url' ) ) === count( $locs ) ) {
+		// "sitemap" itself contains "item", so it is taken out before matching; product sitemaps win over shop ones.
 		$child = $locs[0];
-		foreach ( $locs as $l ) {
-			if ( preg_match( '/product|produkt|item|shop/i', $l ) ) {
-				$child = $l;
-				break;
+		foreach ( array( '/product|produkt|tovar|zbozi/i', '/item|shop|catalog|katalog/i' ) as $pattern ) {
+			foreach ( $locs as $l ) {
+				if ( preg_match( $pattern, str_ireplace( 'sitemap', '', (string) parse_url( $l, PHP_URL_PATH ) ) ) ) {
+					$child = $l;
+					break 2;
+				}
 			}
 		}
 		$res  = ars_fetch( $child, 8, 1 );
@@ -730,6 +733,7 @@ function ars_run_audit( $target ) {
 	$man         = ars_json_of( $r['man'] );
 	$man_api     = false; // the manifest's product API works
 	$man_catalog = false; // … and lists at least one product
+	$man_product = null;  // … whose page can stand in for a sitemap
 	if ( $man && isset( $man['endpoints']['products'] ) && is_string( $man['endpoints']['products'] ) ) {
 		$api_url = $man['endpoints']['products'];
 		if ( parse_url( $api_url, PHP_URL_HOST ) === parse_url( $origin, PHP_URL_HOST ) ) {
@@ -738,6 +742,7 @@ function ars_run_audit( $target ) {
 			if ( $list && isset( $list['products'] ) && is_array( $list['products'] ) ) {
 				$man_api     = true;
 				$man_catalog = count( $list['products'] ) > 0;
+				$man_product = isset( $list['products'][0]['url'] ) && is_string( $list['products'][0]['url'] ) ? $list['products'][0]['url'] : null;
 			}
 		}
 	}
@@ -760,8 +765,14 @@ function ars_run_audit( $target ) {
 
 	// 3) Homepage rarely carries Product schema — audit a real product page from the sitemap.
 	$product_page = null;
-	if ( ! $s['schema']['pass'] && $sitemap_valid ) {
-		$product_page = ars_find_product_url( $r['sitemap']['text'] );
+	// Without a usable sitemap (PrestaShop has none at /sitemap.xml), the first product the
+	// manifest's API lists is a real product page too, if it is on the same host.
+	if ( ! $s['schema']['pass'] && ( $sitemap_valid || $man_product ) ) {
+		$product_page = $sitemap_valid ? ars_find_product_url( $r['sitemap']['text'] ) : null;
+		if ( ( ! $product_page || ! preg_match( '#/(product|produkt|p|item|dp)/|\.html$#i', $product_page ) ) && $man_product
+			&& parse_url( $man_product, PHP_URL_HOST ) === parse_url( $origin, PHP_URL_HOST ) ) {
+			$product_page = $man_product;
+		}
 		$pp           = $product_page ? ars_fetch( $product_page, 10, 1 ) : null;
 		if ( $pp && $pp['ok'] ) {
 			$ph = strtolower( $pp['text'] );
