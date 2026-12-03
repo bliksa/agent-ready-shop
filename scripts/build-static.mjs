@@ -51,6 +51,11 @@ addDir(plugin, 'plugin/agent-ready-shop', 'agent-ready-shop', e => e.isDirectory
 if (stamped !== 1) { console.error('Could not stamp AFS_SERVICE_URL into the plugin.'); process.exit(1); }
 writeFileSync(join(out, 'agent-ready-shop.zip'), await plugin.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 
+// 3b. The PrestaShop module, zipped as welcomat/ (the folder name PrestaShop expects); its admin page links to this site.
+const presta = new JSZip();
+addDir(presta, 'plugin/prestashop/welcomat', 'welcomat', () => false, (rel, buf) => /\.(php|md|txt)$/.test(rel) ? stamp(rel, buf) : buf);
+writeFileSync(join(out, 'welcomat-prestashop.zip'), await presta.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+
 // 4. One archive of the whole folder for easy upload.
 const site = new JSZip();
 addDir(site, out, name);

@@ -6,16 +6,16 @@
 export type Lang = 'en';
 
 const en = {
-  nav: { product: 'WooCommerce plugin', directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
-  common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', points: 'pts', tagline: 'The welcome mat for AI shopping agents' },
+  nav: { product: 'WooCommerce & PrestaShop', directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
+  common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', getWoo: 'WooCommerce plugin — free', getPresta: 'PrestaShop module — free', points: 'pts', tagline: 'The welcome mat for AI shopping agents' },
   hero: {
     kicker: 'All-in-one agentic e-shop plugin',
     title: 'Can bots buy from your store?',
-    leadA: 'AI shopping agents don’t click through your e-shop — they read its files, feeds and APIs. Welcomat makes a WooCommerce store one they can ',
+    leadA: 'AI shopping agents don’t click through your e-shop — they read its files, feeds and APIs. Welcomat makes a WooCommerce or PrestaShop store one they can ',
     leadHi: 'read, price and buy',
     leadB: '. Check yours first:',
-    pluginLine: 'On WooCommerce?',
-    anyStore: 'The audit works on any e-shop; the plugin is for WooCommerce on WordPress.',
+    pluginLine: 'Get it free for',
+    anyStore: 'The audit works on any e-shop.',
     urlLabel: 'Store address',
     placeholder: 'your-store.com',
     start: 'Start audit',
@@ -30,15 +30,18 @@ const en = {
   },
   checksSection: { title: 'What we check' },
   features: {
-    title: 'The WooCommerce plugin',
+    title: 'For WooCommerce and PrestaShop',
     items: [
       { title: 'Readable', desc: 'It writes llms.txt, Product schema and your AI-crawler rules.' },
       { title: 'Queryable', desc: 'It serves a product feed and an API with live price and stock.' },
-      { title: 'Buyable', desc: 'On Pro, agents price a basket and create an order that is ready to pay.' },
+      { title: 'Buyable', desc: 'On WooCommerce Pro, agents price a basket and create an order that is ready to pay.' },
     ],
-    note: 'Free for any WooCommerce store on WordPress 6+. Install it like any other plugin.',
+    note: 'Free. WooCommerce on WordPress 6+, or PrestaShop 1.7.8 to 9. Install it like any other plugin or module.',
+    setupTitle: 'Rather have it done for you?',
+    setupBody: 'We install and set it up on your shop, fix what the audit finds, and check the result with you.',
+    setupCta: 'Ask for a setup',
     trafficTitle: 'See what AI agents do in your shop',
-    trafficBody: 'The plugin counts every visit from ChatGPT, Perplexity, Claude and other agents, checks it really comes from them, and records what they searched for — including the searches your catalogue could not answer — and which pages they read. It all stays in your WordPress.',
+    trafficBody: 'The plugin counts every visit from ChatGPT, Perplexity, Claude and other agents, checks it really comes from them, and records what they searched for — including the searches your catalogue could not answer — and which pages they read. It all stays in your own shop.',
   },
   scan: {
     title: 'Scanning store',
@@ -111,7 +114,7 @@ const en = {
     solid: 'Already solid',
     fixEyebrow: 'The fix',
     fixTitle: 'One plugin closes these gaps',
-    fixBody: 'A free WordPress plugin for WooCommerce. It publishes llms.txt, Product schema, a product feed and an API, and sets your AI-crawler rules. Pro adds agent checkout and the certificate.',
+    fixBody: 'A free plugin for WooCommerce and PrestaShop. It publishes llms.txt, Product schema, a product feed and an API, and sets your AI-crawler rules. On WooCommerce, Pro adds agent checkout and the certificate.',
     plansTitle: 'Free gets you found. Pro gets you bought.',
     plansEyebrow: 'Plans',
   },

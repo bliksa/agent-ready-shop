@@ -140,6 +140,20 @@ function TopBar({ onHome, onPlugin, onDirectory, onNewAudit }: { onHome: () => v
   );
 }
 
+/**
+ * Where a merchant asks for the done-for-you setup: a mailto: or contact-page URL. Empty hides the link
+ * (the offer text still shows) until the address is decided.
+ */
+const SETUP_CONTACT = '';
+
+/** The two free downloads; the shop's own platform first when known. */
+function Downloads({ first = 'woo' }: { first?: 'woo' | 'presta' }) {
+  const { t } = useT();
+  const woo = <a key="woo" href={withBase('/api/download-plugin')} className={`btn ${first === 'woo' ? 'btn-primary' : ''}`}>{t.common.getWoo}</a>;
+  const presta = <a key="presta" href={withBase('/api/download-prestashop')} className={`btn ${first === 'presta' ? 'btn-primary' : ''}`}>{t.common.getPresta}</a>;
+  return <div className="flex flex-wrap gap-2">{first === 'presta' ? [presta, woo] : [woo, presta]}</div>;
+}
+
 function Footer() {
   const { t } = useT();
   return (
@@ -149,7 +163,10 @@ function Footer() {
           <Logo className="logo-sm" /> · {t.common.tagline}
           <a className="footer-credit" href="https://claudia.gallery/" target="_blank" rel="noopener">{t.hero.credit}</a>
         </span>
-        <a href={withBase('/api/download-plugin')} className="link">{t.common.getPlugin}</a>
+        <span className="flex flex-wrap gap-x-5 gap-y-2">
+          <a href={withBase('/api/download-plugin')} className="link">{t.common.getWoo}</a>
+          <a href={withBase('/api/download-prestashop')} className="link">{t.common.getPresta}</a>
+        </span>
       </div>
     </footer>
   );
@@ -232,7 +249,8 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
           </form>
           <p className="small mt-5 mb-0">
             <span style={{ color: 'var(--ink)' }}>{t.hero.pluginLine}</span>{' '}
-            <a href={withBase('/api/download-plugin')} className="link">{t.common.getPlugin}</a>
+            <a href={withBase('/api/download-plugin')} className="link">WooCommerce</a>{' · '}
+            <a href={withBase('/api/download-prestashop')} className="link">PrestaShop</a>
           </p>
           <p className="small mt-2 mb-0" style={{ color: 'var(--ink3)' }}>{t.hero.anyStore}</p>
         </div>
@@ -266,9 +284,17 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
             </div>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <a href={withBase('/api/download-plugin')} className="btn btn-primary">{t.common.getPlugin}</a>
-          <p className="small m-0">{t.features.note}</p>
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] gap-8 items-start">
+          <div>
+            <Downloads />
+            <p className="small mt-4 mb-0">{t.features.note}</p>
+          </div>
+          {/* Done-for-you setup: offered on the side, not in the way of the free download. */}
+          <aside className="setup-aside">
+            <p className="label label-clay m-0 mb-2">{t.features.setupTitle}</p>
+            <p className="small m-0">{t.features.setupBody}</p>
+            {SETUP_CONTACT && <a href={SETUP_CONTACT} className="link inline-block mt-3">{t.features.setupCta} →</a>}
+          </aside>
         </div>
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-8 lg:gap-12 items-start">
           <div>
@@ -324,6 +350,7 @@ function ResultsView({ result, onCertify }: { result: AuditResult; onCertify: ()
   const score = result.totalScore;
   const level = score >= 85 ? 'gold' : score >= 60 ? 'blue' : 'critical';
   const verdict = diagnose(result.checks, score);
+  const presta = result.platform === 'PrestaShop';
   // Under the headline, name the checks: what is missing, what is half done, what already works.
   const things = (list: AuditCheck[]) => {
     const names = list.map(c => checkCopy(lang, c.id).thing);
@@ -352,7 +379,7 @@ function ResultsView({ result, onCertify }: { result: AuditResult; onCertify: ()
           <span className="code text-[13px] mr-2">{domain}</span>
           {result.pluginDetected
             ? <span className="tag tag-pass">{t.results.pluginActive}</span>
-            : result.isWooCommerce && <span className="tag">{t.results.compatible}</span>}
+            : (result.isWooCommerce || presta) && <span className="tag">{t.results.compatible}</span>}
         </div>
       </div>
 
@@ -370,7 +397,7 @@ function ResultsView({ result, onCertify }: { result: AuditResult; onCertify: ()
           <h1 className="display display-lg mb-5">{t.results.headline[verdict]}</h1>
           <p className="lead max-w-[640px] mb-7" style={{ color: 'var(--ink2)' }}>{summary}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <a href={withBase('/api/download-plugin')} className="btn btn-primary">{t.common.getPlugin}</a>
+            <a href={withBase(presta ? '/api/download-prestashop' : '/api/download-plugin')} className="btn btn-primary">{presta ? t.common.getPresta : t.common.getWoo}</a>
             <button type="button" onClick={onCertify} className="btn">{level === 'gold' ? t.results.viewBadge : t.results.previewBadge}</button>
             <button type="button" onClick={shareReport} className="btn">{shared ? t.results.linkCopied : t.results.share}</button>
           </div>
@@ -395,7 +422,7 @@ function ResultsView({ result, onCertify }: { result: AuditResult; onCertify: ()
           <div>
             <h3 className="display display-md mb-5">{t.results.fixTitle}</h3>
             <p className="body mb-7">{t.results.fixBody}</p>
-            <a href={withBase('/api/download-plugin')} className="btn btn-primary">{t.common.getPlugin}</a>
+            <Downloads first={presta ? 'presta' : 'woo'} />
           </div>
           <PluginShots />
         </div>

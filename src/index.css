@@ -189,6 +189,8 @@ input, select, textarea { color-scheme: dark; }
 main > .view > .chrome-band:last-child { margin-bottom: -6rem; }
 .chrome-band .cells, .chrome-band .cell { border-color: rgba(236, 233, 226, 0.22); }
 .chrome-band .body, .chrome-band .small { color: #dcdee1; }
+/* The done-for-you offer sits beside the downloads, quieter than them. */
+.setup-aside { border: 1px solid rgba(236, 233, 226, 0.22); border-left: 3px solid var(--clay); padding: 14px 16px; background: rgba(0, 0, 0, 0.25); }
 
 /* The claim under the tiles stays on one line where it fits, and never leaves one word alone on a line. */
 .hero-title { text-wrap: balance; }
