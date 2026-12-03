@@ -126,9 +126,11 @@ export function buildBadgeSvg({ domain, score, style = 'dark', certified = true 
   const mono = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace";
   const sans = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-  // The Welcomat W: its check takes the tier colour, so an unverified store shows it greyed out.
-  const paths = (list: string[]) => list.map(d => `<path d="${d}"/>`).join('');
-  const mark = `<g transform="translate(11 22) scale(0.155)"><g fill="${main}">${paths(LOGO.v)}</g><g fill="${accent}">${paths(LOGO.check)}</g></g>`;
+  // The Welcomat double tick, 28px wide and centred on the badge's height. Like a read receipt it
+  // takes the tier colour when certified and stays grey ("delivered, not read") when not.
+  const s = 28 / LOGO.markWidth;
+  const ty = 28 - ((100 + LOGO.over) * s) / 2 + LOGO.over * s;
+  const mark = `<g transform="translate(11 ${ty.toFixed(2)}) scale(${s.toFixed(4)})" fill="${accent}">${LOGO.ticks.map(d => `<path d="${d}"/>`).join('')}</g>`;
 
   return `<svg width="240" height="56" viewBox="0 0 240 56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent Ready ${short}">
   <rect x="0.5" y="0.5" width="239" height="55" fill="${bg}" stroke="${stroke}"/>

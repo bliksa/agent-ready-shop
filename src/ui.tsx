@@ -33,8 +33,7 @@ export const ratio = (score: number, max: number): string => (max > 0 ? score / 
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <svg className={`logo ${className}`} viewBox={`0 ${-LOGO.over} ${LOGO.width} ${100 + LOGO.over}`} role="img" aria-label="Welcomat">
-      {LOGO.v.map(d => <path key={d} d={d} fill="currentColor" />)}
-      {LOGO.check.map(d => <path key={d} d={d} fill="var(--clay)" />)}
+      {LOGO.ticks.map(d => <path key={d} d={d} fill="var(--clay)" />)}
       <path d={LOGO.word} fill="currentColor" />
     </svg>
   );

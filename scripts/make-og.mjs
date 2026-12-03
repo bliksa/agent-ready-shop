@@ -11,10 +11,10 @@ import { pathToFileURL } from 'url';
 const ts = readFileSync('src/logo.ts', 'utf8');
 const list = key => [...ts.match(new RegExp(`${key}: \\[(.*?)\\]`, 's'))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 const num = key => Number(ts.match(new RegExp(`\\b${key}: ([\\d.]+)`))[1]);
-const [v, check, word] = [list('v'), list('check'), ts.match(/word: '([^']+)'/)[1]];
+const [ticks, word] = [list('ticks'), ts.match(/word: '([^']+)'/)[1]];
 const [over, width] = [num('over'), num('width')];
 const INK = '#f7f4ee', CLAY = '#d97757';
-const logo = `<svg viewBox="0 ${-over} ${width} ${100 + over}" height="74">${v.map(d => `<path d="${d}" fill="${INK}"/>`).join('')}${check.map(d => `<path d="${d}" fill="${CLAY}"/>`).join('')}<path d="${word}" fill="${INK}"/></svg>`;
+const logo = `<svg viewBox="0 ${-over} ${width} ${100 + over}" height="74">${ticks.map(d => `<path d="${d}" fill="${CLAY}"/>`).join('')}<path d="${word}" fill="${INK}"/></svg>`;
 
 const html = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&family=IBM+Plex+Mono:wght@500&display=swap">

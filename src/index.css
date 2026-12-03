@@ -88,9 +88,9 @@ input, select, textarea { color-scheme: dark; }
 .topbar { position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg, #141518, #000000); border-bottom: 1px solid var(--chrome-edge); }
 .topbar-row { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .wordmark { display: inline-flex; align-items: flex-end; gap: 12px; background: none; border: 0; padding: 0; cursor: pointer; position: relative; color: var(--ink); white-space: nowrap; }
-/* The logo is drawn 22% taller than its cap height (the check overshoots), so 22px gives 18px letters. */
-.logo { display: block; height: 22px; width: auto; color: var(--ink); }
-.logo-sm { display: inline-block; height: 14px; vertical-align: -1px; }
+/* The logo is drawn 8% taller than its cap height (the ticks overshoot), so 19.5px gives 18px letters. */
+.logo { display: block; height: 19.5px; width: auto; color: var(--ink); }
+.logo-sm { display: inline-block; height: 12.5px; vertical-align: -1px; }
 .wordmark-tld { font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink3); text-transform: uppercase; }
 .nav { display: flex; align-items: center; gap: 26px; }
 .nav-link { font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink2); background: none; border: 0; padding: 6px 0; cursor: pointer; white-space: nowrap; text-decoration: none; }

@@ -92,13 +92,15 @@ function ars_badge_svg( $domain, $score, $style = 'dark', $certified = true ) {
 	$mono   = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace";
 	$sans   = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-	// The Welcomat W: its check takes the tier colour, so an unverified store shows it greyed out.
-	$paths = function ( array $list ) {
-		return implode( '', array_map( function ( $d ) {
-			return '<path d="' . $d . '"/>';
-		}, $list ) );
-	};
-	$mark = '<g transform="translate(11 22) scale(0.155)"><g fill="' . $main . '">' . $paths( ARS_LOGO_V ) . '</g><g fill="' . $accent . '">' . $paths( ARS_LOGO_CHECK ) . '</g></g>';
+	// The Welcomat double tick, 28px wide and centred on the badge's height. Like a read receipt it
+	// takes the tier colour when certified and stays grey ("delivered, not read") when not.
+	$s    = 28 / ARS_LOGO_WIDTH;
+	$ty   = 28 - ( 100 + ARS_LOGO_OVER ) * $s / 2 + ARS_LOGO_OVER * $s;
+	$mark = sprintf( '<g transform="translate(11 %.2f) scale(%.4f)" fill="%s">', $ty, $s, $accent );
+	foreach ( ARS_LOGO_TICKS as $d ) {
+		$mark .= '<path d="' . $d . '"/>';
+	}
+	$mark .= '</g>';
 
 	return <<<SVG
 <svg width="240" height="56" viewBox="0 0 240 56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent Ready {$short}">

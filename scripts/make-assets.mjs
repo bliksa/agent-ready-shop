@@ -13,7 +13,7 @@ const list = key => [...ts.match(new RegExp(`${key}: \\[(.*?)\\]`, 's'))[1].matc
 const num = key => Number(ts.match(new RegExp(`\\b${key}: ([\\d.]+)`))[1]);
 const INK = '#f7f4ee', CLAY = '#d97757';
 const paths = (ds, fill) => ds.map(d => `<path d="${d}" fill="${fill}"/>`).join('');
-const logo = paths(list('v'), INK) + paths(list('check'), CLAY) + paths([ts.match(/word: '([^']+)'/)[1]], INK);
+const logo = paths(list('ticks'), CLAY) + paths([ts.match(/word: '([^']+)'/)[1]], INK);
 
 // Banner, 1544×500: the logo on black, the hero still fading in from the right.
 const scale = 640 / num('width');                      // the logo is 640px wide

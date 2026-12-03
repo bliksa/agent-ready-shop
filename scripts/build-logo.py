@@ -1,13 +1,15 @@
 """Build the Welcomat logo and write src/logo.ts, static/logo.php and public/favicon.svg.
 
-The W is two chevrons: a V whose right arm stops short, and a clay check mark (a short arm and a
-long arm that rises above the cap height) — "W" = "V" + "✓". A stencil gap separates the two.
-ELCOMAT follows in Barlow ExtraBold, as outlines, so the logo renders the same everywhere.
+The W is a double tick — two identical check marks one behind the other, like the read receipt of
+a message ("✓✓": sent, and received). The second tick's short arm is cut by the first tick's long
+arm with a stencil gap, so it seems to emerge from behind it. ELCOMAT follows in Barlow ExtraBold,
+as outlines, so the logo renders the same everywhere.
 
     pip install fonttools
     python3 scripts/build-logo.py path/to/Barlow-ExtraBold.ttf      # Barlow: OFL, github.com/google/fonts
 
-Then run `node scripts/make-favicons.mjs` and raise the ?v= on the icon links in index.html.
+Then run `node scripts/make-favicons.mjs`, `node scripts/make-og.mjs` and `node scripts/make-assets.mjs`,
+and raise the ?v= on the icon and og.png links in index.html.
 Units: the cap height is 100, y grows downwards, the baseline is y = 100.
 """
 import re
@@ -18,15 +20,16 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-SLOPE = 0.38     # horizontal run of every diagonal per unit of height
-STROKE = 24.0    # horizontal width of the W's strokes (the font's upright stem is 23.7)
-PEAK = 38.0      # y of the W's middle peak: the two short arms end here
-GAP = 7.0        # stencil gap between the V and the check
-OVER = 22.0      # the check's long arm rises this far above the cap height
-LEAD = 14.0      # space between the check and the E
+SLOPE = 0.56     # horizontal run of each arm per unit of height (a check is shallower than Barlow's V)
+STROKE = 26.0    # horizontal width of the arms; at this slope it matches the font's 23.7 stem
+SHORT = 40.0     # y where a tick's short arm starts (it is 60 high; the long arm is 108)
+OVER = 8.0       # a tick's long arm rises this far above the cap height
+SHIFT = 58.0     # the second tick sits this far right of the first
+GAP = 7.0        # stencil gap between the first tick's long arm and the second tick's short arm
+LEAD = 14.0      # space between the ticks and the E
 TRACK = 8.0      # space between the letters of ELCOMAT
 WORD = 'ELCOMAT'
-INK, CLAY, GROUND = '#ffffff', '#d97757', '#000000'
+CLAY, GROUND = '#d97757', '#000000'
 
 font = TTFont(sys.argv[1])
 glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
@@ -47,25 +50,26 @@ def poly(points):
     return 'M' + 'L'.join('%s %s' % (num(x), num(y)) for x, y in points) + 'Z'
 
 
-short = 100 - PEAK                       # height of the two short arms
-foot_v = 100 * SLOPE                     # where the V stands on the baseline
-peak_v = foot_v + short * SLOPE          # top-left of the V's short arm
-peak_c = peak_v + STROKE + GAP           # top-left of the check's short arm
-foot_c = peak_c + short * SLOPE          # where the check stands on the baseline
-top_c = foot_c + (100 + OVER) * SLOPE    # top-left of the check's long arm
+foot = (100 - SHORT) * SLOPE             # where the first tick stands on the baseline
+top = foot + (100 + OVER) * SLOPE        # top-left of the first tick's long arm
+foot2 = foot + SHIFT                     # where the second tick stands
+# The second short arm is cut along a line parallel to the first long arm, GAP to its right:
+# x = foot + STROKE + GAP + (100 - y) * SLOPE. Where it meets the arm's two edges:
+cut_left = 100 + (STROKE + GAP - SHIFT) / (2 * SLOPE)
+cut_right = 100 + (GAP - SHIFT) / (2 * SLOPE)
+assert SHORT <= cut_right < cut_left < 100, 'SHIFT must leave a visible stub of the second short arm'
+edge = lambda y: SHIFT + (y - SHORT) * SLOPE   # left edge of the second short arm at height y
 
 # Each stroke is its own path: joined into one, overlapping strokes would cut holes into each other.
-v_paths = [
-    poly([(0, 0), (STROKE, 0), (foot_v + STROKE, 100), (foot_v, 100)]),
-    poly([(foot_v, 100), (foot_v + STROKE, 100), (peak_v + STROKE, PEAK), (peak_v, PEAK)]),
+ticks = [
+    poly([(0, SHORT), (STROKE, SHORT), (foot + STROKE, 100), (foot, 100)]),
+    poly([(foot, 100), (foot + STROKE, 100), (top + STROKE, -OVER), (top, -OVER)]),
+    poly([(edge(cut_right) + STROKE, cut_right), (foot2 + STROKE, 100), (foot2, 100), (edge(cut_left), cut_left)]),
+    poly([(foot2, 100), (foot2 + STROKE, 100), (top + SHIFT + STROKE, -OVER), (top + SHIFT, -OVER)]),
 ]
-check_paths = [
-    poly([(peak_c, PEAK), (peak_c + STROKE, PEAK), (foot_c + STROKE, 100), (foot_c, 100)]),
-    poly([(foot_c, 100), (foot_c + STROKE, 100), (top_c + STROKE, -OVER), (top_c, -OVER)]),
-]
-mark_width = top_c + STROKE
+mark_width = top + SHIFT + STROKE
 
-x = foot_c + 100 * SLOPE + STROKE + LEAD   # right edge of the long arm at cap height, plus the lead
+x = foot2 + 100 * SLOPE + STROKE + LEAD   # right edge of the second long arm at cap height, plus the lead
 letters = []
 for ch in WORD:
     pen = SVGPathPen(glyphs)
@@ -75,48 +79,41 @@ for ch in WORD:
     x += (right - left) * scale + TRACK
 width = x - TRACK
 
-
-def ts_list(paths):
-    return '[\n' + ''.join("    '%s',\n" % p for p in paths) + '  ]'
-
-
 open('src/logo.ts', 'w').write('''/**
  * The Welcomat logo as outlines, in units where the cap height is 100.
- * The W is two chevrons — a V and a clay check mark ("agents welcome: checked") — then ELCOMAT in
+ * The W is a double tick — two check marks like the read receipt of a message — then ELCOMAT in
  * Barlow ExtraBold. Generated by scripts/build-logo.py; edit the parameters there, not these paths.
- * The strokes of the V and of the check overlap at their feet, so each is its own path:
- * joined into one path they would cut holes into each other.
+ * The arms of a tick overlap at its foot, so each arm is its own path: joined into one path they
+ * would cut holes into each other.
  */
 export const LOGO = {
-  /** The V: the left half of the W. */
-  v: %s,
-  /** The check mark: the right half of the W. */
-  check: %s,
+  /** The two ticks: short arm and long arm of the first, then of the second. */
+  ticks: [
+%s  ],
   /** E, L, C, O, M, A, T. */
   word: '%s',
-  /** The check rises this far above the cap height. */
+  /** The ticks rise this far above the cap height. */
   over: %s,
   markWidth: %s,
   width: %s,
 };
-''' % (ts_list(v_paths), ts_list(check_paths), ' '.join(letters), num(OVER), num(mark_width), num(width)))
+''' % (''.join("    '%s',\n" % p for p in ticks), ' '.join(letters), num(OVER), num(mark_width), num(width)))
 
 # The same mark for the PHP badge (static/lib.php), so both badges are drawn from these paths.
 open('static/logo.php', 'w').write(
     "<?php\n/** The Welcomat mark for the badge. Generated by scripts/build-logo.py — do not edit. */\n"
-    "const ARS_LOGO_V     = array( %s );\nconst ARS_LOGO_CHECK = array( %s );\n"
-    % (', '.join("'%s'" % p for p in v_paths), ', '.join("'%s'" % p for p in check_paths)))
+    "const ARS_LOGO_TICKS = array( %s );\nconst ARS_LOGO_OVER  = %s;\nconst ARS_LOGO_WIDTH = %s;\n"
+    % (', '.join("'%s'" % p for p in ticks), num(OVER), num(mark_width)))
 
-# Favicon: the W on a black square, with a margin.
+# Favicon: the double tick on a black square, with a margin.
 height = 100 + OVER
-side = max(mark_width, height) + 2 * 14
+side = max(mark_width, height) + 2 * 16
 x0, y0 = (mark_width - side) / 2, -OVER + (height - side) / 2
 open('public/favicon.svg', 'w').write(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s %s %s %s">\n'
-    '  <rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>\n'
-    '  <g fill="%s">%s</g>\n  <g fill="%s">%s</g>\n</svg>\n'
+    '  <rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>\n  <g fill="%s">%s</g>\n</svg>\n'
     % (num(x0), num(y0), num(side), num(side), num(x0), num(y0), num(side), num(side), GROUND,
-       INK, ''.join('<path d="%s"/>' % p for p in v_paths),
-       CLAY, ''.join('<path d="%s"/>' % p for p in check_paths)))
+       CLAY, ''.join('<path d="%s"/>' % p for p in ticks)))
 
-print('mark %s wide, logo %s wide; font stem %s' % (num(mark_width), num(width), num((bounds('I')[2] - bounds('I')[0]) * scale)))
+print('mark %s wide, logo %s wide; stub of the second short arm from y %s to %s'
+      % (num(mark_width), num(width), num(cut_right), num(cut_left)))
