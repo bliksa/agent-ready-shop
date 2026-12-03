@@ -3,17 +3,17 @@
  * Agent Ready certificate + embeddable trust badge.
  *
  * The badge image and the verification page are served by the Welcomat
- * service (AFS_SERVICE_URL). Both show the result of the service's OWN live
+ * service (WELCOMAT_SERVICE_URL). Both show the result of the service's OWN live
  * audit of this store: the plugin only passes the store domain, never a score.
  * The certificate ID is a reference label derived from the domain (same
  * algorithm as src/utils/badge.ts); it is not a secret and proves nothing.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Certificate {
+class Welcomat_Pro_Certificate {
 
 	const SECRET = 'agent-ready-shop:v1';
 
@@ -23,7 +23,7 @@ class AFS_Certificate {
 	public function hooks() {
 		add_shortcode( 'agent_ready_badge', array( $this, 'shortcode' ) );
 
-		if ( AFS_License::is_pro() && AFS_Settings::get( 'show_badge' ) ) {
+		if ( Welcomat_Pro_License::can( 'cb' ) && Welcomat_Pro::setting( 'show_badge' ) ) {
 			add_action( 'wp_footer', array( $this, 'render_footer_badge' ) );
 		}
 	}
@@ -42,13 +42,13 @@ class AFS_Certificate {
 
 	/** Public verification URL. */
 	public static function verify_url() {
-		return AFS_VERIFY_BASE . '/verify.php?d=' . rawurlencode( self::domain() );
+		return untrailingslashit( WELCOMAT_SERVICE_URL ) . '/verify.php?d=' . rawurlencode( self::domain() );
 	}
 
 	/** Hosted badge image URL. */
 	public static function badge_url( $style = 'dark' ) {
 		$style = ( 'light' === $style ) ? 'light' : 'dark';
-		return AFS_VERIFY_BASE . '/badge.php?d=' . rawurlencode( self::domain() ) . '&style=' . $style;
+		return untrailingslashit( WELCOMAT_SERVICE_URL ) . '/badge.php?d=' . rawurlencode( self::domain() ) . '&style=' . $style;
 	}
 
 	/** The embed HTML a store owner can paste anywhere. */
@@ -59,12 +59,12 @@ class AFS_Certificate {
 	}
 
 	/**
-	 * Certificate block for the /.well-known manifest. Null until Pro-licensed.
+	 * Certificate block for the /.well-known manifest. Null without a license for it.
 	 *
 	 * @return array|null
 	 */
 	public static function manifest_data() {
-		if ( ! AFS_License::is_pro() ) {
+		if ( ! Welcomat_Pro_License::can( 'cb' ) ) {
 			return null;
 		}
 		return array(
@@ -83,7 +83,7 @@ class AFS_Certificate {
 	 */
 	public function shortcode( $atts ) {
 		$atts = shortcode_atts( array( 'style' => 'dark' ), $atts, 'agent_ready_badge' );
-		if ( ! AFS_License::is_pro() ) {
+		if ( ! Welcomat_Pro_License::can( 'cb' ) ) {
 			return '';
 		}
 		return self::embed_html( $atts['style'] );

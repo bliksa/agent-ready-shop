@@ -26,16 +26,18 @@ The Express server (`server.ts`) provides the live endpoints the app needs:
 | `GET /api/run-audit?url=` | Live audit of a store, scoring the 6 AIO checks against the plugin's real endpoints |
 | `GET /api/badge?d=&style=` | Renders the embeddable SVG trust badge with the score from the server's own last live audit (never from the URL) |
 | `GET /verify?d=` | Public verification page: re-audits the domain live and reports whether it is certified |
-| `GET /api/download-plugin` | Zips and serves the real plugin from `plugin/agent-ready-shop/` |
+| `GET /api/download-plugin` | Zips and serves the free WooCommerce plugin from `plugin/welcomat/` |
+| `GET /api/download-pro` | Zips and serves the Pro add-on from `plugin/welcomat-pro/` |
+| `GET /api/download-prestashop` | Zips and serves the PrestaShop module from `plugin/prestashop/welcomat/` |
 
 ## The plugin
 
-The real WordPress plugin lives in [`plugin/agent-ready-shop/`](plugin/agent-ready-shop). The "Download plugin" button and the analyzer's CTA both serve it from disk, so the download always matches the shipped source.
+The free WordPress plugin lives in [`plugin/welcomat/`](plugin/welcomat) (published on WordPress.org), the paid add-on in [`plugin/welcomat-pro/`](plugin/welcomat-pro) and the PrestaShop module in [`plugin/prestashop/welcomat/`](plugin/prestashop/welcomat). The downloads on the site are built from these folders, so they always match the shipped source. How they are published and sold: [MARKETPLACES.md](MARKETPLACES.md).
 
 Key pieces:
 - Agent Commerce API (`agent-shop/v1`), manifest, OpenAPI, llms.txt, robots.txt, JSON + Google XML feeds.
-- Offline HMAC license system (`tools/generate-license.php`).
-- `class-afs-certificate.php` — mints the certificate and injects the trust badge. The plugin only passes the store domain to the service; the score shown on the badge is the one the service measured.
+- Pro: offline Ed25519 licence keys (`scripts/generate-license.php`; the private key is not in the repository).
+- `welcomat-pro/includes/class-welcomat-pro-certificate.php` — mints the certificate and injects the trust badge. The plugin only passes the store domain to the service; the score shown on the badge is the one the service measured.
 
 ## How the certificate works
 

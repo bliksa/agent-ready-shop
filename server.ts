@@ -3,12 +3,12 @@ import path from 'path';
 import fs from 'fs';
 import net from 'net';
 import { promises as dns } from 'dns';
-import JSZip from 'jszip';
 import { createServer as createViteServer } from 'vite';
 import { buildBadgeSvg, buildCert, verifyCertId, normalizeDomain } from './src/utils/badge';
 import { issueLicense } from './src/utils/license';
+// @ts-ignore -- plain ES module shared with the build scripts
+import { buildPackage, versionOf } from './scripts/packages.mjs';
 
-const APP_VERSION = '1.0.0';
 
 const fetchOptions = {
   headers: {
@@ -99,7 +99,8 @@ function rateOk(bucket: string, limit: number, windowMs: number): boolean {
 /* ---------- robots.txt (mirrors static/lib.php) ---------- */
 
 /** Agents that shop / answer on a user's behalf. Training-only crawlers are deliberately not here. */
-const AGENT_BOTS = ['oai-searchbot', 'chatgpt-user', 'gptbot', 'claudebot', 'claude-user', 'perplexitybot'];
+// Agents that fetch pages to answer a shopper (search and user agents), not training crawlers.
+const AGENT_BOTS = ['oai-searchbot', 'chatgpt-user', 'claude-searchbot', 'claude-user', 'perplexitybot', 'perplexity-user'];
 interface RobotsGroup { agents: string[]; rules: [boolean, string][]; }
 
 function robotsGroups(text: string): RobotsGroup[] {
@@ -531,71 +532,41 @@ async function startServer() {
     }
   });
 
-  // ---- Product: self-hosted update manifest for the plugin's auto-updater ----
-  router.get(['/api/update/agent-ready-shop.json', '/api/update'], (req, res) => {
+  // ---- Update manifest for Welcomat Pro (the free plugin is updated by WordPress.org) ----
+  router.get(['/api/update/welcomat-pro.json', '/api/update'], (req, res) => {
     const origin = `${req.protocol}://${req.get('host')}`;
+    const pro = req.query.plugin === 'welcomat-pro' || req.path.endsWith('welcomat-pro.json');
     res.json({
-      version: APP_VERSION,
-      download_url: `${origin}${BASE}/api/download-plugin`,
-      tested: '6.6', requires: '6.0', requires_php: '7.4',
-      changelog: 'See the changelog in readme.txt inside the plugin archive.',
+      version: versionOf(pro ? 'pro' : 'free'),
+      download_url: `${origin}${BASE}/${pro ? 'welcomat-pro.zip' : 'agent-ready-shop.zip'}`,
+      tested: '7.1', requires: pro ? '6.5' : '6.2', requires_php: '7.4',
+      changelog: 'See readme.txt inside the plugin archive.',
     });
   });
 
-  // ---- Static-build URL shape (what the plugin calls): api.php?action=… ----
+  // ---- Static-build URL shape (what the plugins call): api.php?action=… ----
   router.get('/api.php', (req, res, next) => {
     const action = String(req.query.action || '');
     if (action === 'run-audit') return auditHandler(req, res, next);
-    if (action === 'update') return res.redirect(`${BASE}/api/update`);
+    if (action === 'update') return res.redirect(`${BASE}/api/update${req.query.plugin === 'welcomat-pro' ? '?plugin=welcomat-pro' : ''}`);
     res.status(404).json({ error: 'Not available on this site' });
   });
 
-  // ---- Download the real plugin (zipped from disk, without the vendor license tools) ----
-  // ---- The PrestaShop module, zipped from disk as welcomat/ ----
-  router.get(['/api/download-prestashop', '/welcomat-prestashop.zip'], async (_req, res) => {
+  // ---- Downloads, zipped from the plugin folders (scripts/packages.mjs, as in the static build) ----
+  const download = (key: 'free' | 'pro' | 'presta', filename: string) => async (_req: express.Request, res: express.Response) => {
     try {
-      const root = path.join(process.cwd(), 'plugin', 'prestashop', 'welcomat');
-      if (!fs.existsSync(root)) return res.status(404).json({ error: 'Module source not found' });
-      const zip = new JSZip();
-      const walk = (dir: string, base: string) => {
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-          const abs = path.join(dir, entry.name);
-          const rel = path.posix.join(base, entry.name);
-          if (entry.isDirectory()) walk(abs, rel); else zip.file(rel, fs.readFileSync(abs));
-        }
-      };
-      walk(root, 'welcomat');
+      const buf = await buildPackage(key);
       res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename="welcomat-prestashop.zip"');
-      res.send(await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
-    } catch (e) {
-      console.error('Module zip failed', e);
-      res.status(500).json({ error: 'Could not build module zip' });
-    }
-  });
-
-  router.get(['/api/download-plugin', '/agent-ready-shop.zip'], async (_req, res) => {
-    try {
-      const root = path.join(process.cwd(), 'plugin', 'agent-ready-shop');
-      if (!fs.existsSync(root)) return res.status(404).json({ error: 'Plugin source not found' });
-      const zip = new JSZip();
-      const walk = (dir: string, base: string) => {
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-          const abs = path.join(dir, entry.name);
-          const rel = path.posix.join(base, entry.name);
-          if (entry.isDirectory()) { if (entry.name !== 'tools') walk(abs, rel); } else zip.file(rel, fs.readFileSync(abs));
-        }
-      };
-      walk(root, 'agent-ready-shop');
-      const buf = await zip.generateAsync({ type: 'nodebuffer' });
-      res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename="agent-ready-shop.zip"');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.send(buf);
     } catch (e) {
-      console.error('Plugin zip failed', e);
-      res.status(500).json({ error: 'Could not build plugin zip' });
+      console.error('Package zip failed', e);
+      res.status(500).json({ error: 'Could not build the package' });
     }
-  });
+  };
+  router.get(['/api/download-plugin', '/agent-ready-shop.zip'], download('free', 'welcomat.zip'));
+  router.get(['/api/download-pro', '/welcomat-pro.zip'], download('pro', 'welcomat-pro.zip'));
+  router.get(['/api/download-prestashop', '/welcomat-prestashop.zip'], download('presta', 'welcomat-prestashop.zip'));
 
   if (process.env.NODE_ENV !== 'production') {
     app.use(BASE || '/', router);

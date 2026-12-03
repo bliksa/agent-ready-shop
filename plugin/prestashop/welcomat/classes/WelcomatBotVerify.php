@@ -1,10 +1,21 @@
 <?php
 /**
- * Verified-bot detection: is a request that claims to be GPTBot (etc.) really coming from
- * its operator's published IP ranges? Port of AFS_Bot_Verify from the WooCommerce plugin.
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
  *
  * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
+ * Verified-bot detection: is a request that claims to be GPTBot (etc.) really coming from
+ * its operator's published IP ranges? Port of Welcomat_Bot_Verify from the WooCommerce plugin.
  */
 if (!defined('_PS_VERSION_')) {
     exit;

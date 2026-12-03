@@ -36,17 +36,16 @@ BASE=http://localhost:8080 bash test/smoke.sh
 ## 3. Manual checklist
 
 - [ ] Plugin activates with no PHP notices (WP_DEBUG on).
-- [ ] `Agent Shop` admin page renders: AIO score, AI traffic, health checks, endpoints, settings, license.
+- [ ] `Welcomat` admin page renders: AI-readiness score, AI traffic, health checks, endpoints, settings, Pro box.
 - [ ] Settings toggles persist after save (JSON-LD, XML feed, rate limit, agents…).
 - [ ] `/llms.txt` and `/.well-known/agent-shop.json` return 200 (permalinks must be non-default).
 - [ ] Product page `<head>` contains one Product JSON-LD block (no duplicate with SEO plugin).
-- [ ] Enter a Pro key (generate: `php plugin/agent-ready-shop/tools/generate-license.php --plan=pro --expires=never --features='*'`).
+- [ ] Install Welcomat Pro and enter a key (generate: `ARS_LICENSE_SK="<private key>" php scripts/generate-license.php --plan=pro --expires=never --features='*' --domain=<shop host>`).
   - [ ] Certificate section appears with a verifiable badge + embed code.
   - [ ] Footer badge renders on the storefront.
   - [ ] `POST /wp-json/agent-shop/v1/checkout` with `{items:[{sku:"WIDGET-1"}]}` creates a pending order + returns `pay_url`.
   - [ ] Without a key, the same call returns `402` with a readable message.
 - [ ] Rate limiter: hammer `/wp-json/agent-shop/v1/products` past the discovery budget → `429` with `Retry-After`, `X-RateLimit-*`, and `scope`. Checkout with a session/Authorization header is never blocked.
-- [ ] Object cache: with Redis/Memcached present, no "degraded mode" admin notice; without it, the notice appears.
 
 ## 4. Certificate integrity
 

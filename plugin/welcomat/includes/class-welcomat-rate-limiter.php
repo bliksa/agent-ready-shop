@@ -10,21 +10,21 @@
  *    flagged degraded fallback only.
  *  - Circuit breaker applies to `discovery` only, never cart/checkout.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Rate_Limiter {
+class Welcomat_Rate_Limiter {
 
-	const GROUP = 'afs_rl';
+	const GROUP = 'welcomat_rl';
 
 	/**
 	 * Verified-tier budgets per class: [ limit/min, burst ].
-	 * Starting points — tune to observed P99. Filterable via `afs_rate_limits`.
+	 * Starting points — tune to observed P99. Filterable via `welcomat_rate_limits`.
 	 */
 	private function limits() {
-		return apply_filters( 'afs_rate_limits', array(
+		return apply_filters( 'welcomat_rate_limits', array(
 			'discovery' => array( 'limit' => 300, 'burst' => 400 ),
 			'cart'      => array( 'limit' => 60,  'burst' => 90 ),
 			'checkout'  => array( 'limit' => 600, 'burst' => 600 ),
@@ -45,12 +45,11 @@ class AFS_Rate_Limiter {
 	 * Register hooks.
 	 */
 	public function hooks() {
-		if ( ! AFS_Settings::get( 'enable_rate_limit' ) ) {
+		if ( ! Welcomat_Settings::get( 'enable_rate_limit' ) ) {
 			return;
 		}
 		add_filter( 'rest_pre_dispatch', array( $this, 'maybe_limit' ), 10, 3 );
 		add_filter( 'rest_post_dispatch', array( $this, 'attach_headers' ), 10, 3 );
-		add_action( 'admin_notices', array( $this, 'degraded_notice' ) );
 	}
 
 	/**
@@ -84,7 +83,7 @@ class AFS_Rate_Limiter {
 			return $result; // Something already handled it.
 		}
 		$route = $request->get_route();
-		if ( 0 !== strpos( ltrim( $route, '/' ), AFS_REST_NAMESPACE . '/' ) ) {
+		if ( 0 !== strpos( ltrim( $route, '/' ), WELCOMAT_REST_NAMESPACE . '/' ) ) {
 			return $result; // Not our namespace.
 		}
 		// Never limit an authenticated site admin testing the API.
@@ -213,7 +212,7 @@ class AFS_Rate_Limiter {
 				break;
 			}
 		}
-		return (bool) apply_filters( 'afs_rate_limit_in_the_money', $has_auth || $has_mandate || $has_session, $request );
+		return (bool) apply_filters( 'welcomat_rate_limit_in_the_money', $has_auth || $has_mandate || $has_session, $request );
 	}
 
 	/**
@@ -232,19 +231,19 @@ class AFS_Rate_Limiter {
 			return array( 'a_' . substr( md5( (string) $seed ), 0, 12 ), true );
 		}
 
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '0';
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 
 		// A crawler whose IP is confirmed against its operator's published ranges
 		// earns the verified tier; a spoofed one stays anonymous.
 		$label = '';
-		foreach ( AFS_Analytics::AGENTS as $needle => $canon ) {
+		foreach ( Welcomat_Analytics::AGENTS as $needle => $canon ) {
 			if ( false !== stripos( $ua, $needle ) ) {
 				$label = $canon;
 				break;
 			}
 		}
-		if ( $label && 'verified' === AFS_Bot_Verify::status( $label, $ip ) ) {
+		if ( $label && 'verified' === Welcomat_Bot_Verify::status( $label, $ip ) ) {
 			return array( 'bot_' . substr( md5( $label . '|' . $ip ), 0, 12 ), true );
 		}
 
@@ -346,17 +345,5 @@ class AFS_Rate_Limiter {
 			return;
 		}
 		delete_transient( self::GROUP . '_' . md5( $key ) );
-	}
-
-	/**
-	 * Warn admins when rate limiting is running on the DB-backed fallback.
-	 */
-	public function degraded_notice() {
-		if ( self::persistent() || ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		echo '<div class="notice notice-warning"><p><strong>Welcomat:</strong> ';
-		echo esc_html__( 'Rate limiting is running in degraded mode (MySQL transients) because no persistent object cache (Redis/Memcached) was detected. Add one before serving heavy agent traffic.', 'agent-ready-shop' );
-		echo '</p></div>';
 	}
 }

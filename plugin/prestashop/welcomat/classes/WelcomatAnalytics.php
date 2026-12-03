@@ -1,6 +1,20 @@
 <?php
 /**
- * AI traffic analytics. Port of AFS_Analytics from the WooCommerce plugin.
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
+ *
+ * @author    Welcomat
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
+ * AI traffic analytics. Port of Welcomat_Analytics from the WooCommerce plugin.
  *
  * Records requests that come from known AI agents (by User-Agent) or are referred by AI
  * assistants (by Referer), in a rolling 30-day window: which agents came, which pages they
@@ -11,9 +25,6 @@
  * Counters live in one table, one row per shop, day, metric and key, so a busy day cannot
  * outgrow a Configuration value; each metric keeps at most KEYS_PER_DAY keys per day, so
  * a bot sending endless unique search terms cannot fill the table either.
- *
- * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -31,6 +42,7 @@ class WelcomatAnalytics
         'OAI-SearchBot' => 'OAI-SearchBot',
         'ChatGPT-User' => 'ChatGPT-User',
         'ClaudeBot' => 'ClaudeBot',
+        'Claude-SearchBot' => 'Claude-SearchBot',
         'Claude-User' => 'Claude-User',
         'anthropic-ai' => 'anthropic-ai',
         'PerplexityBot' => 'PerplexityBot',

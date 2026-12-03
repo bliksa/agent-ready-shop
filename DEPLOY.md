@@ -98,8 +98,8 @@ location /ashop/ { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host
 location = /ashop { return 301 /ashop/; }
 ```
 
-Badges and update checks emitted by the plugin point at `AFS_SERVICE_URL`
-in `plugin/agent-ready-shop/agent-ready-shop.php`; change that
+Badges and update checks emitted by the plugins point at `WELCOMAT_SERVICE_URL`
+in `plugin/welcomat/welcomat.php`; change that
 if the subdirectory install is the production service.
 
 ---
@@ -182,12 +182,12 @@ If your shared host has **no Node option**, it won't run this site — use Path 
 1. Point your domain's DNS to the host (A record for a VPS IP, CNAME for a PaaS).
 2. Confirm HTTPS works.
 3. In the **plugin**, set it to talk to your live domain — edit
-   `plugin/agent-ready-shop/agent-ready-shop.php`:
+   `plugin/welcomat/welcomat.php` (or define it in the store's `wp-config.php`):
    ```php
-   define( 'AFS_SERVICE_URL', 'https://yourdomain' );   // or https://yourdomain/ashop
+   define( 'WELCOMAT_SERVICE_URL', 'https://yourdomain' );   // or https://yourdomain/ashop
    ```
    (`npm run build:static` does this for the bundled zip via `SITE_URL`.) The
-   plugin calls `badge.php`, `verify.php` and `api.php?action=update` under that
+   Pro add-on calls `badge.php`, `verify.php` and `api.php?action=update&plugin=welcomat-pro` under that
    address; the Node server answers the same paths.
 4. Smoke test: open `https://yourdomain/` → run an audit; hit
    `https://yourdomain/api/badge?d=demo.com` → should return an SVG (grey "NOT VERIFIED" for a store without the plugin — the score always comes from the server's own audit).

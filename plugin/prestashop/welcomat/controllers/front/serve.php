@@ -1,11 +1,22 @@
 <?php
 /**
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
+ *
+ * @author    Welcomat
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
  * One front controller for every machine-readable surface: ?what=llms|manifest|feed|products|product|categories|openapi.
  * With friendly URLs on, the module's routes map /llms.txt, /.well-known/agent-shop.json, /agent-shop-feed.xml and
  * /agent-shop/v1/... here (Welcomat::hookModuleRoutes); without them the index.php?fc=module URLs reach it directly.
- *
- * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
  */
 if (!defined('_PS_VERSION_')) {
     exit;

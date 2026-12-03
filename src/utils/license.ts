@@ -40,7 +40,7 @@ let privateKey: crypto.KeyObject | null = null;
 export interface IssueOpts { plan?: string; features?: string; expires?: string; /** Store domain the key is bound to; '' or '*' = any site. */ domain?: string; }
 export interface IssuedLicense { key: string; plan: string; features: string; expires: string; serial: string; domain: string; }
 
-/** Host only, lower-case, no www — must match AFS_License::site_domain() in the plugin. */
+/** Host only, lower-case, no www — must match Welcomat_Pro_License::site_domain() in Welcomat Pro. */
 export function licenseDomain(input: string): string {
   const d = (input || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/:?#].*$/, '').replace(/^www\./, '');
   return /^[a-z0-9.-]+$/.test(d) ? d : '';

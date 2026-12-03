@@ -1,10 +1,21 @@
 <?php
 /**
- * Discovery surfaces: the agent manifest, llms.txt, the product feed, the robots.txt policy,
- * head links and Product JSON-LD. Port of AFS_Discovery and AFS_Structured_Data.
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
  *
  * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
+ * Discovery surfaces: the agent manifest, llms.txt, the product feed, the robots.txt policy,
+ * head links and Product JSON-LD. Port of Welcomat_Discovery and Welcomat_Structured_Data.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -13,7 +24,7 @@ if (!defined('_PS_VERSION_')) {
 class WelcomatDiscovery
 {
     /** Crawlers used mainly for model training (same list as the WooCommerce plugin). */
-    public static $trainingBots = array('CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'Amazonbot', 'anthropic-ai', 'Meta-ExternalAgent');
+    public static $trainingBots = array('CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'GPTBot', 'ClaudeBot', 'Meta-ExternalAgent');
 
     /**
      * The machine-readable store manifest served at /.well-known/agent-shop.json. Same shape as the

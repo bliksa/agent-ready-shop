@@ -1,28 +1,24 @@
 <?php
 /**
- * Premium: automatic updates from a self-hosted update source.
+ * Automatic updates of Welcomat Pro itself (the free plugin is updated by
+ * WordPress.org). Active when the license includes the "au" feature. Reads a
+ * JSON document (filterable via `welcomat_pro_update_url`) shaped like:
  *
- * Only active when the license unlocks the "au" feature. Checks a remote JSON
- * document (filterable via `afs_update_url`) shaped like:
+ *   { "version": "1.1.0", "download_url": "https://.../welcomat-pro.zip",
+ *     "tested": "7.1", "requires": "6.2", "requires_php": "7.4" }
  *
- *   { "version": "1.1.0", "download_url": "https://.../agent-ready-shop.zip",
- *     "tested": "6.6", "requires": "6.0", "requires_php": "7.4" }
- *
- * With no URL configured it does nothing — the plumbing and license gate are
- * what matter here.
- *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Updater {
+class Welcomat_Pro_Updater {
 
 	/**
 	 * Register hooks (self-gated on the license).
 	 */
 	public function hooks() {
-		if ( ! AFS_License::can( 'au' ) ) {
+		if ( ! Welcomat_Pro_License::can( 'au' ) ) {
 			return;
 		}
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check' ) );
@@ -35,7 +31,7 @@ class AFS_Updater {
 	 * @return string
 	 */
 	private function url() {
-		return (string) apply_filters( 'afs_update_url', defined( 'AFS_UPDATE_URL' ) ? AFS_UPDATE_URL : '' );
+		return (string) apply_filters( 'welcomat_pro_update_url', untrailingslashit( WELCOMAT_SERVICE_URL ) . '/api.php?action=update&plugin=welcomat-pro' );
 	}
 
 	/**
@@ -48,7 +44,7 @@ class AFS_Updater {
 		if ( '' === $url ) {
 			return null;
 		}
-		$cached = get_transient( 'afs_update_meta' );
+		$cached = get_transient( 'welcomat_pro_update_meta' );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
@@ -66,7 +62,7 @@ class AFS_Updater {
 		if ( 'https' !== wp_parse_url( $package, PHP_URL_SCHEME ) || wp_parse_url( $package, PHP_URL_HOST ) !== wp_parse_url( $url, PHP_URL_HOST ) ) {
 			return null;
 		}
-		set_transient( 'afs_update_meta', $data, 6 * HOUR_IN_SECONDS );
+		set_transient( 'welcomat_pro_update_meta', $data, 6 * HOUR_IN_SECONDS );
 		return $data;
 	}
 
@@ -81,20 +77,20 @@ class AFS_Updater {
 			return $transient;
 		}
 		$data = $this->remote();
-		if ( ! $data || version_compare( $data['version'], AFS_VERSION, '<=' ) ) {
+		if ( ! $data || version_compare( $data['version'], WELCOMAT_PRO_VERSION, '<=' ) ) {
 			return $transient;
 		}
 
-		$slug = 'agent-ready-shop';
-		$transient->response[ $slug . '/agent-ready-shop.php' ] = (object) array(
+		$slug = 'welcomat-pro';
+		$transient->response[ plugin_basename( WELCOMAT_PRO_FILE ) ] = (object) array(
 			'slug'        => $slug,
-			'plugin'      => $slug . '/agent-ready-shop.php',
+			'plugin'      => plugin_basename( WELCOMAT_PRO_FILE ),
 			'new_version' => $data['version'],
 			'package'     => $data['download_url'] ?? '',
 			'tested'      => $data['tested'] ?? '',
 			'requires'    => $data['requires'] ?? '',
 			'requires_php' => $data['requires_php'] ?? '',
-			'url'         => AFS_VERIFY_BASE . '/',
+			'url'         => trailingslashit( WELCOMAT_SERVICE_URL ),
 		);
 		return $transient;
 	}
@@ -108,7 +104,7 @@ class AFS_Updater {
 	 * @return mixed
 	 */
 	public function info( $result, $action, $args ) {
-		if ( 'plugin_information' !== $action || empty( $args->slug ) || 'agent-ready-shop' !== $args->slug ) {
+		if ( 'plugin_information' !== $action || empty( $args->slug ) || 'welcomat-pro' !== $args->slug ) {
 			return $result;
 		}
 		$data = $this->remote();
@@ -116,8 +112,8 @@ class AFS_Updater {
 			return $result;
 		}
 		return (object) array(
-			'name'          => 'Welcomat',
-			'slug'          => 'agent-ready-shop',
+			'name'          => 'Welcomat Pro',
+			'slug'          => 'welcomat-pro',
 			'version'       => $data['version'],
 			'requires'      => $data['requires'] ?? '',
 			'tested'        => $data['tested'] ?? '',

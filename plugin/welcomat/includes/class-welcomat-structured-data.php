@@ -2,12 +2,12 @@
 /**
  * Schema.org JSON-LD structured data + <head> discovery links.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Structured_Data {
+class Welcomat_Structured_Data {
 
 	/**
 	 * Register hooks.
@@ -15,12 +15,12 @@ class AFS_Structured_Data {
 	public function hooks() {
 		add_action( 'wp_head', array( $this, 'head_links' ), 1 );
 
-		if ( AFS_Settings::get( 'enable_json_ld' ) ) {
+		if ( Welcomat_Settings::get( 'enable_json_ld' ) ) {
 			add_action( 'wp_head', array( $this, 'product_json_ld' ), 20 );
 		}
 
 		// Optionally suppress WooCommerce's own Product schema to avoid duplicates.
-		if ( AFS_Settings::get( 'disable_wc_schema' ) ) {
+		if ( Welcomat_Settings::get( 'disable_wc_schema' ) ) {
 			add_filter( 'woocommerce_structured_data_product', '__return_empty_array', 99 );
 		}
 	}
@@ -30,14 +30,14 @@ class AFS_Structured_Data {
 	 * HTML can still find the machine-readable surfaces.
 	 */
 	public function head_links() {
-		$ns = AFS_REST_NAMESPACE;
+		$ns = WELCOMAT_REST_NAMESPACE;
 
 		printf(
 			'<link rel="alternate" type="application/json" title="Agent product feed" href="%s" />' . "\n",
 			esc_url( rest_url( $ns . '/products' ) )
 		);
 		printf(
-			'<link rel="manifest" type="application/json" title="Agent manifest" href="%s" />' . "\n",
+			'<link rel="alternate" type="application/json" title="Agent manifest" href="%s" />' . "\n",
 			esc_url( home_url( '/.well-known/agent-shop.json' ) )
 		);
 		printf(
@@ -58,62 +58,66 @@ class AFS_Structured_Data {
 			return;
 		}
 
-		global $product;
-		if ( ! $product instanceof WC_Product ) {
-			$product = wc_get_product( get_the_ID() );
-		}
+		$product = wc_get_product( get_the_ID() );
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
 
 		$availability = 'https://schema.org/' . $this->availability( $product );
+		$currency     = get_woocommerce_currency();
 
 		$offers = array(
 			'@type'         => 'Offer',
 			'url'           => get_permalink( $product->get_id() ),
-			'priceCurrency' => get_woocommerce_currency(),
-			'price'         => wc_get_price_to_display( $product ),
+			'priceCurrency' => $currency,
+			'price'         => wc_format_decimal( wc_get_price_to_display( $product ), wc_get_price_decimals() ),
 			'availability'  => $availability,
 			'itemCondition' => 'https://schema.org/NewCondition',
 		);
 
-		// PREMIUM: enrich offers with the merchant conditions agents compare on.
-		if ( AFS_License::is_pro() ) {
-			$offers['hasMerchantReturnPolicy'] = array(
-				'@type'                => 'MerchantReturnPolicy',
-				'applicableCountry'    => WC()->countries ? WC()->countries->get_base_country() : 'US',
-				'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-				'merchantReturnDays'   => (int) apply_filters( 'afs_return_days', 14 ),
-				'returnMethod'         => 'https://schema.org/ReturnByMail',
-				'returnFees'           => 'https://schema.org/FreeReturn',
-			);
-			$offers['shippingDetails'] = array(
-				'@type'          => 'OfferShippingDetails',
-				'shippingRate'   => array(
-					'@type'    => 'MonetaryAmount',
-					'value'    => (float) apply_filters( 'afs_shipping_rate', 0 ),
-					'currency' => get_woocommerce_currency(),
-				),
-				'deliveryTime'   => array(
-					'@type'               => 'ShippingDeliveryTime',
-					'handlingTime'        => array( '@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY' ),
-					'transitTime'         => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY' ),
-				),
-			);
+		// A variable product has a price range, not one price.
+		if ( $product->is_type( 'variable' ) ) {
+			$low  = $product->get_variation_price( 'min', true );
+			$high = $product->get_variation_price( 'max', true );
+			if ( '' !== $low && $low !== $high ) {
+				$offers = array(
+					'@type'         => 'AggregateOffer',
+					'url'           => get_permalink( $product->get_id() ),
+					'priceCurrency' => $currency,
+					'lowPrice'      => wc_format_decimal( $low, wc_get_price_decimals() ),
+					'highPrice'     => wc_format_decimal( $high, wc_get_price_decimals() ),
+					'offerCount'    => count( $product->get_children() ),
+					'availability'  => $availability,
+				);
+			}
 		}
 
 		$schema = array(
 			'@context'    => 'https://schema.org/',
 			'@type'       => 'Product',
 			'name'        => $product->get_name(),
-			'description' => wp_strip_all_tags( $product->get_short_description() ?: $product->get_description() ),
-			'sku'         => $product->get_sku(),
+			'description' => wp_strip_all_tags( $product->get_short_description() ? $product->get_short_description() : $product->get_description() ),
 			'url'         => get_permalink( $product->get_id() ),
 			'offers'      => $offers,
 		);
 
+		if ( $product->get_sku() ) {
+			$schema['sku'] = $product->get_sku();
+		}
+
 		if ( method_exists( $product, 'get_global_unique_id' ) && $product->get_global_unique_id() ) {
 			$schema['gtin'] = $product->get_global_unique_id();
+		}
+
+		// WooCommerce Brands (core since 9.6) or any plugin using the same taxonomy.
+		if ( taxonomy_exists( 'product_brand' ) ) {
+			$brands = get_the_terms( $product->get_id(), 'product_brand' );
+			if ( is_array( $brands ) && $brands ) {
+				$schema['brand'] = array(
+					'@type' => 'Brand',
+					'name'  => $brands[0]->name,
+				);
+			}
 		}
 
 		$image = wp_get_attachment_image_url( $product->get_image_id(), 'full' );
@@ -129,7 +133,16 @@ class AFS_Structured_Data {
 			);
 		}
 
-		echo "\n" . '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+		/**
+		 * Filter the Product JSON-LD before it is printed. Welcomat Pro adds the
+		 * merchant's return policy and shipping details here.
+		 *
+		 * @param array      $schema  Schema.org Product.
+		 * @param WC_Product $product The product.
+		 */
+		$schema = apply_filters( 'welcomat_product_jsonld', $schema, $product );
+
+		echo "\n" . '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with <, > and & hex-escaped.
 	}
 
 	/**

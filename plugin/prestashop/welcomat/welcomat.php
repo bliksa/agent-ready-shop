@@ -1,14 +1,25 @@
 <?php
 /**
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
+ *
+ * @author    Welcomat
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
  * Welcomat — the welcome mat for AI shopping agents, for PrestaShop.
  *
  * Makes a PrestaShop store readable, queryable and measurable for AI shopping agents: llms.txt, an agent
  * manifest at /.well-known/agent-shop.json, a JSON product API with OpenAPI, a product feed, an AI-agent
  * policy in robots.txt, Product JSON-LD, and AI-traffic analytics including what agents searched for.
- * PrestaShop port of the free edition of the WooCommerce plugin (plugin/agent-ready-shop in this repository).
- *
- * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ * PrestaShop port of the free edition of the WooCommerce plugin (plugin/welcomat in this repository).
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -22,7 +33,7 @@ require_once __DIR__ . '/classes/WelcomatDiscovery.php';
 
 class Welcomat extends Module
 {
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     /** Hooks the module needs; all exist from PrestaShop 1.7.8 to 9. */
     private static $hooks = array(

@@ -9,14 +9,14 @@
  * the searches that found nothing. Normal human traffic never matches, so
  * nothing else is logged; search terms are only kept for AI agents.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Analytics {
+class Welcomat_Analytics {
 
-	const OPTION = 'afs_analytics';
+	const OPTION = 'welcomat_analytics';
 
 	/** The AI agent behind the current request, if any (set by maybe_record). */
 	private static $agent = '';
@@ -28,6 +28,7 @@ class AFS_Analytics {
 		'OAI-SearchBot'      => 'OAI-SearchBot',
 		'ChatGPT-User'       => 'ChatGPT-User',
 		'ClaudeBot'          => 'ClaudeBot',
+		'Claude-SearchBot'   => 'Claude-SearchBot',
 		'Claude-User'        => 'Claude-User',
 		'anthropic-ai'       => 'anthropic-ai',
 		'PerplexityBot'      => 'PerplexityBot',
@@ -54,7 +55,7 @@ class AFS_Analytics {
 	 * Register hooks.
 	 */
 	public function hooks() {
-		if ( ! AFS_Settings::get( 'enable_analytics' ) ) {
+		if ( ! Welcomat_Settings::get( 'enable_analytics' ) ) {
 			return;
 		}
 		// Priority 1 so it runs before virtual files (llms.txt/manifest) exit.
@@ -69,8 +70,8 @@ class AFS_Analytics {
 			return;
 		}
 
-		$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
-		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '';
+		$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
 
 		$agent       = $this->match( $ua, self::AGENTS );
 		self::$agent = $agent; // note_search() counts searches only for AI agents
@@ -79,7 +80,7 @@ class AFS_Analytics {
 			return;
 		}
 
-		$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '/';
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '/';
 		$path = $this->norm_path( $path );
 
 		$data  = (array) get_option( self::OPTION, array() );
@@ -95,8 +96,8 @@ class AFS_Analytics {
 			self::bump( $data[ $today ]['pages'], $path );
 
 			// Verified-bot / spoof detection (real operator IP?).
-			$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
-			$status = AFS_Bot_Verify::status( $agent, $ip );
+			$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+			$status = Welcomat_Bot_Verify::status( $agent, $ip );
 			if ( 'verified' === $status ) {
 				$data[ $today ]['verified']++;
 			} elseif ( 'spoofed' === $status ) {
@@ -271,7 +272,12 @@ class AFS_Analytics {
 		$out .= 'summary,spoofed,' . (int) $s['spoofed'] . "\n";
 		foreach ( array( 'agents', 'referrals', 'pages', 'cited', 'searches', 'searchers', 'pairs', 'misses' ) as $metric ) {
 			foreach ( $s[ $metric ] as $k => $v ) {
-				$out .= $metric . ',"' . str_replace( '"', '""', (string) $k ) . '",' . (int) $v . "\n";
+				$k = (string) $k;
+				// Search terms come from agents: a cell starting with = + - @ would run as a formula in a spreadsheet.
+				if ( '' !== $k && false !== strpos( "=+-@\t\r", $k[0] ) ) {
+					$k = "'" . $k;
+				}
+				$out .= $metric . ',"' . str_replace( '"', '""', $k ) . '",' . (int) $v . "\n";
 			}
 		}
 		return $out;

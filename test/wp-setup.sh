@@ -19,7 +19,7 @@ echo "Installing + activating WooCommerce…"
 wp plugin install woocommerce --activate --allow-root
 
 echo "Activating Welcomat…"
-wp plugin activate agent-ready-shop --allow-root
+wp plugin activate welcomat --allow-root
 
 echo "Setting permalinks (needed for llms.txt / .well-known)…"
 wp rewrite structure '/%postname%/' --allow-root

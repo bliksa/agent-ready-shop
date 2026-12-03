@@ -1,10 +1,21 @@
 <?php
 /**
- * The product catalogue as agents read it: URLs of the module's endpoints, product listing and
- * search, a single product, categories and the OpenAPI description. Port of AFS_REST_API.
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
  *
  * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
+ * The product catalogue as agents read it: URLs of the module's endpoints, product listing and
+ * search, a single product, categories and the OpenAPI description. Port of Welcomat_REST_API.
  */
 if (!defined('_PS_VERSION_')) {
     exit;

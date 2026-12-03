@@ -57,17 +57,18 @@ Certified stores get listed in the public directory.
 
 ## Pricing (edit in `src/Pricing.tsx`)
 
-- Free — €0. Discovery only, AIO ≤ 50, uncertified.
-- Pro — €149/yr/store. Checkout + analytics + enriched data + certificate, AIO
-  to 100, gold certification.
+- Free — €0 (WordPress.org, PrestaShop Addons). Everything an agent needs to read
+  the store: llms.txt, manifest, product API, feed, JSON-LD, robots.txt, analytics.
+- Pro — €149/yr/store (add-on). Agentic checkout, return and shipping terms in
+  the JSON-LD, certificate and badge, CSV export, automatic updates.
 - (Consider: Agency/multi-store tier, and a launch discount code.)
 
 ## Pre-launch checklist
 
 - [ ] Run `TESTING.md` end-to-end on real WooCommerce.
-- [ ] Replace `AFS_License::SECRET` and the generator secret; move to asymmetric
-      signing or server activation before selling keys.
-- [ ] Stand up the real license-issue endpoint behind Stripe/Lemon Squeezy.
-- [ ] Host the update manifest at `AFS_UPDATE_URL` and publish the signed zip.
+- [x] Asymmetric (Ed25519) licence keys; the private key is kept outside the repository.
+- [ ] Connect a payment provider and issue keys from its sale notifications (MARKETPLACES.md).
+- [x] Update endpoint for Pro: `api.php?action=update&plugin=welcomat-pro`.
+- [ ] Publish the free plugin on WordPress.org and the module on PrestaShop Addons (MARKETPLACES.md).
 - [ ] Seed the directory with real certified stores.
 - [ ] Legal: badge usage terms; what "certified" claims and for how long.

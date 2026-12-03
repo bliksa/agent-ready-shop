@@ -11,7 +11,7 @@
  * --domain binds the key to one store (host, no www). Omit it only for keys that
  * must work on any site.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 if ( 'cli' !== php_sapi_name() ) {
@@ -46,7 +46,7 @@ if ( '' !== $domain && ! preg_match( '/^[a-z0-9.\-]+$/', $domain ) ) {
 }
 $exp      = ( 'never' === $exp_in || '0' === $exp_in || '' === $exp_in ) ? '0' : gmdate( 'Ymd', strtotime( $exp_in ) );
 
-function afs_base32_encode( $data ) {
+function welcomat_base32_encode( $data ) {
 	$alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 	$bits     = '';
 	for ( $i = 0, $n = strlen( $data ); $i < $n; $i++ ) {
@@ -68,6 +68,6 @@ for ( $i = 0; $i < $count; $i++ ) {
 	$serial  = substr( bin2hex( random_bytes( 4 ) ), 0, 6 );
 	$payload = "v1|{$plan}|{$exp}|{$features}|{$serial}" . ( '' === $domain ? '' : "|{$domain}" );
 	$sig     = sodium_crypto_sign_detached( $payload, $sk );
-	$key     = afs_base32_encode( $payload . "\x1f" . $sig );
+	$key     = welcomat_base32_encode( $payload . "\x1f" . $sig );
 	echo implode( '-', str_split( $key, 5 ) ) . "\n";
 }

@@ -176,18 +176,22 @@ function SaveBar() {
 }
 
 // --- Tabs ---
+// The same checklist as Welcomat_Score in the plugin: the free rows, plus Pro's two when Pro is installed.
 const SCORE_ROWS = (isPro: boolean) => [
-  { label: 'AI agent access (robots.txt)', pts: 15, max: 15 },
-  { label: 'llms.txt manifest', pts: 10, max: 10 },
-  { label: 'Read-only Agent Commerce API', pts: 15, max: 15 },
-  { label: 'Product JSON-LD schema', pts: 10, max: 10 },
-  { label: 'Agentic checkout (cart & order API)', pts: isPro ? 20 : 0, max: 20 },
-  { label: 'Enriched schema + full feed + analytics', pts: isPro ? 30 : 0, max: 30 },
+  { label: 'AI agent access (robots.txt)', pts: 20, max: 20 },
+  { label: 'llms.txt guide', pts: 15, max: 15 },
+  { label: 'Product JSON-LD', pts: 20, max: 20 },
+  { label: 'Agent product API + manifest', pts: 25, max: 25 },
+  { label: 'Product feed (XML)', pts: 20, max: 20 },
+  ...(isPro ? [
+    { label: 'Agentic checkout', pts: 20, max: 20 },
+    { label: 'Return & shipping terms in JSON-LD', pts: 10, max: 10 },
+  ] : []),
 ];
 
 function TabDashboard({ isPro, onUnlock }: { isPro: boolean; onUnlock: () => void }) {
   const rows = SCORE_ROWS(isPro);
-  const score = rows.reduce((a, r) => a + r.pts, 0);
+  const score = Math.round(100 * rows.reduce((a, r) => a + r.pts, 0) / rows.reduce((a, r) => a + r.max, 0));
   const color = score >= 85 ? '#00a32a' : score >= 60 ? '#2271b1' : '#dba617';
   return (
     <div className="space-y-5">

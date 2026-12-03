@@ -1,9 +1,20 @@
 <?php
 /**
- * Welcomat settings: Configuration keys with defaults.
+ * Welcomat for PrestaShop
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License version 3.0
+ * that is bundled with this package in the file LICENSE.txt.
+ * It is also available through the world-wide-web at this URL:
+ * https://opensource.org/licenses/AFL-3.0
  *
  * @author    Welcomat
- * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ * @copyright 2026 Welcomat
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
+ */
+/**
+ * Welcomat settings: Configuration keys with defaults.
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -14,7 +25,7 @@ class WelcomatSettings
     const PREFIX = 'WELCOMAT_';
 
     /**
-     * Defaults, mirroring the WooCommerce plugin's free edition (AFS_Settings::defaults()).
+     * Defaults, mirroring the WooCommerce plugin (Welcomat_Settings::defaults()).
      *
      * @return array
      */
@@ -29,7 +40,7 @@ class WelcomatSettings
             'ROBOTS' => 1,          // add the AI-agent policy to robots.txt
             'BLOCK_TRAINING' => 0,  // disallow AI training crawlers in robots.txt
             'ANALYTICS' => 1,       // record AI traffic
-            'AGENTS' => "GPTBot\nOAI-SearchBot\nChatGPT-User\nClaudeBot\nClaude-User\nPerplexityBot\nPerplexity-User\nGoogle-Extended\nApplebot-Extended",
+            'AGENTS' => "GPTBot\nOAI-SearchBot\nChatGPT-User\nClaudeBot\nClaude-SearchBot\nClaude-User\nPerplexityBot\nPerplexity-User\nGoogle-Extended\nApplebot-Extended",
         );
     }
 

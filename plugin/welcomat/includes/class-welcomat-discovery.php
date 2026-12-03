@@ -3,12 +3,12 @@
  * Discovery surfaces: /llms.txt, /.well-known/agent-shop.json, robots.txt,
  * and a Google Merchant-style XML product feed.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Discovery {
+class Welcomat_Discovery {
 
 	/**
 	 * Register hooks.
@@ -22,7 +22,7 @@ class AFS_Discovery {
 	 * Intercept requests for virtual root-level files.
 	 */
 	public function serve_virtual_files() {
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$path = untrailingslashit( wp_parse_url( $uri, PHP_URL_PATH ) ?? '' );
 
 		switch ( $path ) {
@@ -34,7 +34,7 @@ class AFS_Discovery {
 				$this->output( 'application/json; charset=utf-8', wp_json_encode( self::get_manifest(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 				break;
 			case '/agent-shop-feed.xml':
-				if ( AFS_Settings::get( 'enable_xml_feed' ) ) {
+				if ( Welcomat_Settings::get( 'enable_xml_feed' ) ) {
 					$this->output( 'application/xml; charset=utf-8', $this->xml_feed() );
 				}
 				break;
@@ -66,7 +66,7 @@ class AFS_Discovery {
 	 */
 	public static function get_manifest() {
 		$has_wc = function_exists( 'wc_get_products' );
-		$ns     = AFS_REST_NAMESPACE;
+		$ns     = WELCOMAT_REST_NAMESPACE;
 
 		$endpoints = array(
 			'manifest'   => rest_url( $ns . '/manifest' ),
@@ -78,21 +78,15 @@ class AFS_Discovery {
 			'store_api_cart'     => $has_wc ? rest_url( 'wc/store/v1/cart' ) : null,
 			'store_api_checkout' => $has_wc ? rest_url( 'wc/store/v1/checkout' ) : null,
 		);
-		if ( AFS_Settings::get( 'enable_xml_feed' ) ) {
+		if ( Welcomat_Settings::get( 'enable_xml_feed' ) ) {
 			$endpoints['product_feed_xml'] = home_url( '/agent-shop-feed.xml' );
-		}
-		if ( AFS_License::can( 'ck' ) ) {
-			$endpoints['quote']    = rest_url( $ns . '/quote' );
-			$endpoints['checkout'] = rest_url( $ns . '/checkout' );
 		}
 
 		$manifest = array(
 			'name'        => get_bloginfo( 'name' ),
 			'description' => get_bloginfo( 'description' ),
 			'url'         => home_url( '/' ),
-			'generator'   => 'agent-ready-shop/' . AFS_VERSION,
-			'edition'     => AFS_License::is_pro() ? 'pro' : 'free',
-			'certificate' => AFS_Certificate::manifest_data(),
+			'generator'   => 'agent-ready-shop/' . WELCOMAT_VERSION,
 			'language'    => get_bloginfo( 'language' ),
 			'commerce'    => array(
 				'platform' => $has_wc ? 'woocommerce' : 'unknown',
@@ -104,22 +98,23 @@ class AFS_Discovery {
 				'search_products'       => $has_wc,
 				'read_inventory'        => $has_wc,
 				'read_pricing'          => $has_wc,
-				'add_to_cart'           => $has_wc && AFS_License::can( 'ck' ),
-				'programmatic_checkout' => $has_wc && AFS_License::can( 'ck' ),
+				'add_to_cart'           => false,
+				'programmatic_checkout' => false,
 			),
 			'endpoints'     => $endpoints,
-			'rate_limits'   => AFS_Settings::get( 'enable_rate_limit' ) ? ( new AFS_Rate_Limiter() )->advertised_limits() : null,
+			'rate_limits'   => Welcomat_Settings::get( 'enable_rate_limit' ) ? ( new Welcomat_Rate_Limiter() )->advertised_limits() : null,
 			'documentation' => home_url( '/llms.txt' ),
 			'policies'      => self::policies(),
 			'contact'       => get_option( 'admin_email' ) ? array( 'email' => get_option( 'admin_email' ) ) : null,
 		);
 
 		/**
-		 * Filter the agent manifest before it is served.
+		 * Filter the agent manifest before it is served. Welcomat Pro adds its
+		 * checkout endpoints and certificate here.
 		 *
 		 * @param array $manifest The manifest array.
 		 */
-		return apply_filters( 'afs_manifest', $manifest );
+		return apply_filters( 'welcomat_manifest', $manifest );
 	}
 
 	/**
@@ -151,15 +146,15 @@ class AFS_Discovery {
 	private function llms_txt() {
 		$name  = get_bloginfo( 'name' );
 		$desc  = get_bloginfo( 'description' );
-		$intro = trim( (string) AFS_Settings::get( 'llms_intro' ) );
-		$ns    = AFS_REST_NAMESPACE;
+		$intro = trim( (string) Welcomat_Settings::get( 'llms_intro' ) );
+		$ns    = WELCOMAT_REST_NAMESPACE;
 
 		$lines   = array();
 		$lines[] = '# ' . $name;
 		$lines[] = '';
 		$lines[] = '> ' . ( $desc ? $desc : 'Online shop. Product data is available to AI agents in structured form.' );
 		$lines[] = '';
-		if ( $intro && AFS_License::can( 'li' ) ) {
+		if ( $intro ) {
 			$lines[] = $intro;
 		} else {
 			$lines[] = 'This store is optimized for AI shopping agents. Product, pricing, and';
@@ -174,7 +169,7 @@ class AFS_Discovery {
 		$lines[] = sprintf( '- [Product feed](%s): all products with price, stock, SKU, GTIN', rest_url( $ns . '/products' ) );
 		$lines[] = sprintf( '- [Product search](%s): full-text search', add_query_arg( 'search', 'QUERY', rest_url( $ns . '/products' ) ) );
 		$lines[] = sprintf( '- [Categories](%s): product taxonomy', rest_url( $ns . '/categories' ) );
-		if ( AFS_Settings::get( 'enable_xml_feed' ) ) {
+		if ( Welcomat_Settings::get( 'enable_xml_feed' ) ) {
 			$lines[] = sprintf( '- [Google product feed](%s): RSS 2.0 / Merchant format', home_url( '/agent-shop-feed.xml' ) );
 		}
 		$lines[] = '';
@@ -204,13 +199,13 @@ class AFS_Discovery {
 		$lines[] = '- Respect robots.txt and rate limits. Identify your agent in the User-Agent header.';
 		$lines[] = '';
 
-		// Free-edition promo line (removed by the "li" premium feature).
-		if ( ! AFS_License::can( 'li' ) ) {
-			$lines[] = '---';
-			$lines[] = 'Generated by Welcomat (free edition).';
-			$lines[] = '';
-		}
 
+		/**
+		 * Filter the llms.txt lines before they are served.
+		 *
+		 * @param string[] $lines One line per entry.
+		 */
+		$lines = apply_filters( 'welcomat_llms_txt_lines', $lines );
 		return implode( "\n", $lines ) . "\n";
 	}
 
@@ -220,17 +215,10 @@ class AFS_Discovery {
 	 * @return string
 	 */
 	private function xml_feed() {
-		$max = (int) AFS_Settings::get( 'feed_max_items' );
+		$max = (int) Welcomat_Settings::get( 'feed_max_items' );
 
-		// Free edition: hard-cap the feed length.
-		if ( ! AFS_License::can( 'xf' ) ) {
-			$max = min( $max, 20 );
-		}
 
 		$xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-		if ( ! AFS_License::can( 'xf' ) ) {
-			$xml .= '<!-- Free edition: limited to ' . (int) $max . ' items. Enter a Pro license for the full feed. -->' . "\n";
-		}
 		$xml .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">' . "\n";
 		$xml .= "  <channel>\n";
 		$xml .= '    <title>' . esc_html( get_bloginfo( 'name' ) ) . "</title>\n";
@@ -282,9 +270,15 @@ class AFS_Discovery {
 	}
 
 	/**
-	 * Append discovery hints and explicit AI-crawler permissions to robots.txt.
+	 * Append discovery hints and one explicit group for AI agents to the
+	 * robots.txt WordPress generates.
 	 *
-	 * NOTE: This only applies when no physical robots.txt file exists.
+	 * Agents named in a group of their own ignore the `User-agent: *` group, so
+	 * the group repeats that group's rules (WordPress's, WooCommerce's and other
+	 * plugins') and adds the pages a shopping agent has no business in (cart,
+	 * checkout, account, add-to-cart links) next to `Allow: /`.
+	 * A physical robots.txt file replaces this output entirely; the admin page
+	 * says so.
 	 *
 	 * @param string $output Existing robots.txt output.
 	 * @param bool   $public Whether the site is public.
@@ -295,32 +289,108 @@ class AFS_Discovery {
 			return $output;
 		}
 
-		$ns      = AFS_REST_NAMESPACE;
-		$output .= "\n# --- Welcomat ---\n";
-		$output .= '# Machine-readable manifest: ' . home_url( '/.well-known/agent-shop.json' ) . "\n";
-		$output .= '# LLM guide: ' . home_url( '/llms.txt' ) . "\n";
-		$output .= '# Product feed: ' . rest_url( $ns . '/products' ) . "\n";
-
-		$block_training = (bool) AFS_Settings::get( 'block_training_bots' );
+		$block_training = (bool) Welcomat_Settings::get( 'block_training_bots' );
 		$training       = self::training_bots();
-
-		$agents = apply_filters( 'afs_allowed_agents', $this->effective_agents() );
-		foreach ( $agents as $agent ) {
-			if ( $block_training && in_array( $agent, $training, true ) ) {
-				continue; // handled in the block section below.
+		$agents         = array();
+		foreach ( (array) apply_filters( 'welcomat_allowed_agents', Welcomat_Settings::allowed_agents() ) as $agent ) {
+			if ( '*' === $agent || ( $block_training && in_array( $agent, $training, true ) ) ) {
+				continue; // the wildcard group belongs to WordPress; blocked bots get their own group.
 			}
-			$output .= "\nUser-agent: " . $agent . "\nAllow: /\n";
+			$agents[] = $agent;
 		}
 
-		// Explicitly disallow AI *training* crawlers while still welcoming shopping agents.
+		$ns      = WELCOMAT_REST_NAMESPACE;
+		$output .= "\n# --- Welcomat: AI shopping agents ---\n";
+		$output .= '# Agent manifest: ' . home_url( '/.well-known/agent-shop.json' ) . "\n";
+		$output .= '# LLM guide: ' . home_url( '/llms.txt' ) . "\n";
+		$output .= '# Product API: ' . rest_url( $ns . '/products' ) . "\n";
+
+		if ( $agents ) {
+			$output .= "\n";
+			foreach ( $agents as $agent ) {
+				$output .= 'User-agent: ' . $agent . "\n";
+			}
+			$output .= "Allow: /\n";
+			list( $disallow, $allow ) = self::wildcard_rules( $output );
+			foreach ( array_unique( array_merge( $disallow, self::private_paths() ) ) as $path ) {
+				$output .= 'Disallow: ' . $path . "\n";
+			}
+			foreach ( $allow as $path ) {
+				$output .= 'Allow: ' . $path . "\n";
+			}
+		}
+
+		// Disallow AI *training* crawlers while still welcoming shopping agents.
 		if ( $block_training ) {
-			$output .= "\n# Blocked: AI training crawlers (allow shopping agents, deny model training)\n";
+			$output .= "\n# AI training crawlers: no model training on this store\n";
 			foreach ( $training as $bot ) {
-				$output .= "\nUser-agent: " . $bot . "\nDisallow: /\n";
+				$output .= 'User-agent: ' . $bot . "\n";
 			}
+			$output .= "Disallow: /\n";
 		}
 
-		return $output;
+		return $output . "# --- end Welcomat ---\n";
+	}
+
+	/**
+	 * The Disallow and Allow paths of the `User-agent: *` group(s) in robots.txt.
+	 *
+	 * @param string $robots robots.txt text.
+	 * @return array{0:string[],1:string[]} Disallowed paths, allowed paths (other than "/").
+	 */
+	private static function wildcard_rules( $robots ) {
+		$disallow = array();
+		$allow    = array();
+		$in_star  = false;
+		$in_rules = false;
+		foreach ( preg_split( '/\r\n|\r|\n/', $robots ) as $line ) {
+			$line = trim( preg_replace( '/#.*$/', '', $line ) );
+			if ( ! preg_match( '/^([A-Za-z-]+)\s*:\s*(.*)$/', $line, $m ) ) {
+				continue;
+			}
+			$field = strtolower( $m[1] );
+			$value = trim( $m[2] );
+			if ( 'user-agent' === $field ) {
+				// Consecutive User-agent lines open one group; one after rules opens the next.
+				$in_star  = ( $in_rules ? false : $in_star ) || '*' === $value;
+				$in_rules = false;
+				continue;
+			}
+			if ( 'disallow' === $field || 'allow' === $field ) {
+				$in_rules = true;
+				if ( $in_star && '' !== $value && '/' !== $value ) {
+					if ( 'disallow' === $field ) {
+						$disallow[] = $value;
+					} else {
+						$allow[] = $value;
+					}
+				}
+			}
+		}
+		return array( array_values( array_unique( $disallow ) ), array_values( array_unique( $allow ) ) );
+	}
+
+	/**
+	 * Paths an agent should not crawl: the admin, and the store's cart, checkout
+	 * and account pages (an agent buys through the API, not through these).
+	 *
+	 * @return string[]
+	 */
+	private static function private_paths() {
+		$paths = array( '/wp-admin/', '/*?add-to-cart=', '/*?*add-to-cart=' );
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+				$id   = wc_get_page_id( $page );
+				$link = $id > 0 ? get_permalink( $id ) : '';
+				$path = $link ? (string) wp_parse_url( $link, PHP_URL_PATH ) : '';
+				// Only pretty paths: on plain permalinks the page is "/?page_id=…".
+				if ( '' !== $path && '/' !== $path && $path !== $home ) {
+					$paths[] = trailingslashit( $path );
+				}
+			}
+		}
+		return array_values( array_unique( (array) apply_filters( 'welcomat_robots_private_paths', $paths ) ) );
 	}
 
 	/**
@@ -329,26 +399,6 @@ class AFS_Discovery {
 	 * @return string[]
 	 */
 	public static function training_bots() {
-		return apply_filters( 'afs_training_bots', array( 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'Amazonbot', 'anthropic-ai', 'Meta-ExternalAgent' ) );
-	}
-
-	/**
-	 * The agent list after applying license limits.
-	 *
-	 * Free edition: no wildcard, capped at 5 agents.
-	 *
-	 * @return string[]
-	 */
-	private function effective_agents() {
-		$agents = AFS_Settings::allowed_agents();
-
-		if ( ! AFS_License::can( 'wc' ) ) {
-			$agents = array_values( array_filter( $agents, function ( $a ) {
-				return '*' !== $a;
-			} ) );
-			$agents = array_slice( $agents, 0, 5 );
-		}
-
-		return $agents;
+		return apply_filters( 'welcomat_training_bots', array( 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'GPTBot', 'ClaudeBot', 'Meta-ExternalAgent' ) );
 	}
 }

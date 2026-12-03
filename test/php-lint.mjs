@@ -1,10 +1,10 @@
-// Syntax-lints every plugin PHP file using php-parser (no PHP runtime needed).
+// Syntax-lints every PHP file of the plugins (WordPress free + Pro, PrestaShop) using php-parser (no PHP runtime needed).
 // Usage: node test/php-lint.mjs
 import { Engine } from 'php-parser';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
-const ROOT = 'plugin/agent-ready-shop';
+const ROOT = 'plugin';
 const parser = new Engine({ parser: { suppressErrors: false }, ast: { withPositions: true } });
 
 function walk(dir) {

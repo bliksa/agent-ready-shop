@@ -10,16 +10,16 @@
  *
  * Everything runs locally; range lists are cached 24h, per-IP results 1h.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Bot_Verify {
+class Welcomat_Bot_Verify {
 
 	/** Agent label => published IP-range JSON (Google/OpenAI "prefixes" format). */
 	private static function sources() {
-		return apply_filters( 'afs_bot_ranges', array(
+		return apply_filters( 'welcomat_bot_ranges', array(
 			'GPTBot'          => 'https://openai.com/gptbot.json',
 			'OAI-SearchBot'   => 'https://openai.com/searchbot.json',
 			'ChatGPT-User'    => 'https://openai.com/chatgpt-user.json',
@@ -42,7 +42,7 @@ class AFS_Bot_Verify {
 			return 'unknown';
 		}
 
-		$cache_key = 'afs_botv_' . md5( $label . '|' . $ip );
+		$cache_key = 'welcomat_botv_' . md5( $label . '|' . $ip );
 		$cached    = get_transient( $cache_key );
 		if ( false !== $cached ) {
 			return $cached;
@@ -72,7 +72,7 @@ class AFS_Bot_Verify {
 	 * @return string[]
 	 */
 	private static function ranges( $label, $url ) {
-		$key    = 'afs_ranges_' . md5( $label );
+		$key    = 'welcomat_ranges_' . md5( $label );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached;

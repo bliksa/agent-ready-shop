@@ -4,12 +4,12 @@
  *
  * Namespace: agent-shop/v1
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_REST_API {
+class WELCOMAT_REST_API {
 
 	/**
 	 * Register hooks.
@@ -28,14 +28,14 @@ class AFS_REST_API {
 	 * Increment the cache version, invalidating all cached feed responses.
 	 */
 	public function bump_cache() {
-		update_option( 'afs_cache_version', (int) get_option( 'afs_cache_version', 1 ) + 1, false );
+		update_option( 'welcomat_cache_version', (int) get_option( 'welcomat_cache_version', 1 ) + 1, false );
 	}
 
 	/**
 	 * Register all agent-shop routes.
 	 */
 	public function register_routes() {
-		$ns = AFS_REST_NAMESPACE;
+		$ns = WELCOMAT_REST_NAMESPACE;
 
 		register_rest_route( $ns, '/manifest', array(
 			'methods'             => WP_REST_Server::READABLE,
@@ -86,7 +86,7 @@ class AFS_REST_API {
 	 * GET /manifest
 	 */
 	public function get_manifest() {
-		return rest_ensure_response( AFS_Discovery::get_manifest() );
+		return rest_ensure_response( Welcomat_Discovery::get_manifest() );
 	}
 
 	/**
@@ -101,25 +101,21 @@ class AFS_REST_API {
 		}
 
 		// Serve from cache when enabled.
-		$ttl       = (int) AFS_Settings::get( 'cache_ttl' );
-		$cache_key = 'afs_feed_' . get_option( 'afs_cache_version', 1 ) . '_' . md5( wp_json_encode( $request->get_params() ) );
+		$ttl       = (int) Welcomat_Settings::get( 'cache_ttl' );
+		$cache_key = 'welcomat_feed_' . get_option( 'welcomat_cache_version', 1 ) . '_' . md5( wp_json_encode( $request->get_params() ) );
 		if ( $ttl > 0 ) {
 			$cached = get_transient( $cache_key );
 			if ( is_array( $cached ) ) {
 				if ( ! empty( $request['search'] ) ) {
-					AFS_Analytics::note_search( $request['search'], (int) ( $cached['total'] ?? 0 ) );
+					Welcomat_Analytics::note_search( $request['search'], (int) ( $cached['total'] ?? 0 ) );
 				}
 				$response = rest_ensure_response( $cached );
-				$response->header( 'X-AFS-Cache', 'HIT' );
+				$response->header( 'X-Welcomat-Cache', 'HIT' );
 				return $response;
 			}
 		}
 
-		// Free edition: cap page size (Pro "fc" feature raises it to 100).
 		$per_page = (int) $request['per_page'];
-		if ( ! AFS_License::can( 'fc' ) ) {
-			$per_page = min( $per_page, 20 );
-		}
 
 		$args = array(
 			'status'   => 'publish',
@@ -142,7 +138,7 @@ class AFS_REST_API {
 
 		$results  = wc_get_products( $args );
 		if ( ! empty( $request['search'] ) ) {
-			AFS_Analytics::note_search( $request['search'], (int) $results->total );
+			Welcomat_Analytics::note_search( $request['search'], (int) $results->total );
 		}
 		$products = array();
 		foreach ( $results->products as $product ) {
@@ -175,8 +171,7 @@ class AFS_REST_API {
 		$response = rest_ensure_response( $payload );
 		$response->header( 'X-WP-Total', (int) $results->total );
 		$response->header( 'X-WP-TotalPages', (int) $results->max_num_pages );
-		$response->header( 'X-AFS-Cache', $ttl > 0 ? 'MISS' : 'OFF' );
-		$response->header( 'X-AFS-Edition', AFS_License::is_pro() ? 'pro' : 'free' );
+		$response->header( 'X-Welcomat-Cache', $ttl > 0 ? 'MISS' : 'OFF' );
 
 		return $response;
 	}
@@ -194,7 +189,7 @@ class AFS_REST_API {
 
 		$product = wc_get_product( (int) $request['id'] );
 		if ( ! $product || 'publish' !== $product->get_status() ) {
-			return new WP_Error( 'afs_not_found', 'Product not found.', array( 'status' => 404 ) );
+			return new WP_Error( 'welcomat_not_found', 'Product not found.', array( 'status' => 404 ) );
 		}
 
 		return rest_ensure_response( $this->normalize_product( $product, true ) );
@@ -223,7 +218,7 @@ class AFS_REST_API {
 					'count'       => (int) $term->count,
 					'parent'      => $term->parent ? (int) $term->parent : null,
 					'url'         => get_term_link( $term ),
-					'feed'        => add_query_arg( 'category', $term->slug, rest_url( AFS_REST_NAMESPACE . '/products' ) ),
+					'feed'        => add_query_arg( 'category', $term->slug, rest_url( WELCOMAT_REST_NAMESPACE . '/products' ) ),
 					'description' => wp_strip_all_tags( $term->description ),
 				);
 			}
@@ -343,7 +338,7 @@ class AFS_REST_API {
 	 */
 	private function no_woocommerce() {
 		return new WP_Error(
-			'afs_no_woocommerce',
+			'welcomat_no_woocommerce',
 			'WooCommerce is not active on this site, so no product data is available.',
 			array( 'status' => 501 )
 		);
@@ -355,7 +350,7 @@ class AFS_REST_API {
 	 * @return WP_REST_Response
 	 */
 	public function get_openapi() {
-		$base = rest_url( AFS_REST_NAMESPACE );
+		$base = rest_url( WELCOMAT_REST_NAMESPACE );
 
 		$product_schema = array(
 			'type'       => 'object',
@@ -377,7 +372,7 @@ class AFS_REST_API {
 			'info'    => array(
 				'title'       => get_bloginfo( 'name' ) . ' — Agent Shop API',
 				'description' => 'Machine-readable catalog for AI shopping agents.',
-				'version'     => AFS_VERSION,
+				'version'     => WELCOMAT_VERSION,
 			),
 			'servers' => array( array( 'url' => $base ) ),
 			'paths'   => array(

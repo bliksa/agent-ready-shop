@@ -2,7 +2,7 @@
 /**
  * JSON API for the static (PHP-hosted) build.
  *   api.php?action=run-audit&url=example.com
- *   api.php?action=update            (plugin auto-update manifest)
+ *   api.php?action=update&plugin=welcomat-pro   (Welcomat Pro update manifest)
  */
 require __DIR__ . '/lib.php';
 
@@ -40,16 +40,24 @@ if ( 'run-audit' === $action ) {
 }
 
 if ( 'update' === $action ) {
-	$https = ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) || ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === $_SERVER['HTTP_X_FORWARDED_PROTO'] );
-	$host  = preg_replace( '/[^a-z0-9.:\-]/i', '', isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'localhost' );
-	$dir   = rtrim( str_replace( '\\', '/', dirname( $_SERVER['SCRIPT_NAME'] ) ), '/' );
+	// Update manifest for Welcomat Pro (plugin=welcomat-pro). The free plugin is updated by
+	// WordPress.org; without the parameter this answers for it, as 1.0.0 installs ask that way.
+	if ( is_file( __DIR__ . '/versions.php' ) ) {
+		require_once __DIR__ . '/versions.php'; // written by the build
+	}
+	$known    = defined( 'ARS_PLUGIN_VERSIONS' ) ? ARS_PLUGIN_VERSIONS : array();
+	$plugin   = isset( $_GET['plugin'] ) && 'welcomat-pro' === $_GET['plugin'] ? 'welcomat-pro' : 'welcomat';
+	$https    = ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) || ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === $_SERVER['HTTP_X_FORWARDED_PROTO'] );
+	$host     = preg_replace( '/[^a-z0-9.:\-]/i', '', isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'localhost' );
+	$dir      = rtrim( str_replace( '\\', '/', dirname( $_SERVER['SCRIPT_NAME'] ) ), '/' );
+	$file     = 'welcomat-pro' === $plugin ? 'welcomat-pro.zip' : 'agent-ready-shop.zip';
 	ars_json( array(
-		'version'      => ARS_VERSION,
-		'download_url' => ( $https ? 'https' : 'http' ) . '://' . $host . $dir . '/agent-ready-shop.zip',
-		'tested'       => '6.6',
-		'requires'     => '6.0',
+		'version'      => isset( $known[ $plugin ] ) ? $known[ $plugin ] : ARS_VERSION,
+		'download_url' => ( $https ? 'https' : 'http' ) . '://' . $host . $dir . '/' . $file,
+		'tested'       => '7.1',
+		'requires'     => 'welcomat-pro' === $plugin ? '6.5' : '6.2',
 		'requires_php' => '7.4',
-		'changelog'    => 'See the changelog in readme.txt inside the plugin archive.',
+		'changelog'    => 'See readme.txt inside the plugin archive.',
 	) );
 }
 

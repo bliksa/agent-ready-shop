@@ -11,7 +11,7 @@
  * is believed.
  */
 
-const ARS_VERSION   = '1.0.0';
+const ARS_VERSION   = '1.1.0';
 const ARS_SECRET    = 'agent-ready-shop:v1'; // public constant: the ID is a reference label, not a proof
 const ARS_AUDIT_TTL = 900;   // seconds an audit result is reused
 const ARS_BADGE_TTL = 86400; // seconds before a badge triggers a re-audit
@@ -394,7 +394,9 @@ function ars_json_of( $res ) {
 /* ---------- robots.txt ---------- */
 
 /** Agents that shop / answer on a user's behalf. Training-only crawlers are deliberately not here. */
-const ARS_AGENT_BOTS = array( 'oai-searchbot', 'chatgpt-user', 'gptbot', 'claudebot', 'claude-user', 'perplexitybot' );
+// Agents that fetch pages to answer a shopper (search and user agents), not training crawlers:
+// a store that blocks model training but welcomes these is open to AI shopping.
+const ARS_AGENT_BOTS = array( 'oai-searchbot', 'chatgpt-user', 'claude-searchbot', 'claude-user', 'perplexitybot', 'perplexity-user' );
 
 /** Parse robots.txt into groups: [ 'agents' => string[], 'rules' => [ [allow(bool), path], … ] ]. */
 function ars_robots_groups( $text ) {

@@ -36,7 +36,7 @@ services:
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - wp:/var/www/html
-      - ./plugin/agent-ready-shop:/var/www/html/wp-content/plugins/agent-ready-shop
+      - ./plugin/welcomat:/var/www/html/wp-content/plugins/welcomat
 
   # One-shot provisioning: install WP, WooCommerce, activate our plugin, seed a product.
   wpcli:
@@ -50,7 +50,7 @@ services:
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - wp:/var/www/html
-      - ./plugin/agent-ready-shop:/var/www/html/wp-content/plugins/agent-ready-shop
+      - ./plugin/welcomat:/var/www/html/wp-content/plugins/welcomat
       - ./test/wp-setup.sh:/wp-setup.sh
     entrypoint: ["sh", "/wp-setup.sh"]
 

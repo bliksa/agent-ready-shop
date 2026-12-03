@@ -15,12 +15,12 @@
  * against stock and purchase limits. Orders are created unpaid ("pending"), so
  * creating them is throttled per client and capped per hour for the whole store.
  *
- * @package AgentReadyShop
+ * @package Welcomat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class AFS_Checkout {
+class Welcomat_Pro_Checkout {
 
 	/**
 	 * Register hooks.
@@ -34,7 +34,7 @@ class AFS_Checkout {
 	 * the callback so unlicensed agents get a clear 402 signal).
 	 */
 	public function register_routes() {
-		$ns   = AFS_REST_NAMESPACE;
+		$ns   = WELCOMAT_REST_NAMESPACE;
 		$args = array(
 			'methods'             => 'POST',
 			'permission_callback' => '__return_true',
@@ -49,7 +49,7 @@ class AFS_Checkout {
 
 	/**
 	 * Client address used for throttling. Behind a reverse proxy or CDN,
-	 * REMOTE_ADDR is the proxy; use the `afs_client_ip` filter to supply the
+	 * REMOTE_ADDR is the proxy; use the `welcomat_client_ip` filter to supply the
 	 * real address from the header YOUR proxy sets (never trust such a header
 	 * blindly).
 	 *
@@ -57,7 +57,7 @@ class AFS_Checkout {
 	 */
 	private function client_ip() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
-		return (string) apply_filters( 'afs_client_ip', $ip );
+		return (string) apply_filters( 'welcomat_client_ip', $ip );
 	}
 
 	/**
@@ -69,7 +69,7 @@ class AFS_Checkout {
 	 * @return bool
 	 */
 	private function allow( $key, $limit, $window ) {
-		$key  = 'afs_ck_' . md5( $key );
+		$key  = 'welcomat_ck_' . md5( $key );
 		$data = get_transient( $key );
 		$now  = time();
 		if ( ! is_array( $data ) || $data['until'] <= $now ) {
@@ -90,29 +90,29 @@ class AFS_Checkout {
 	 * @return WP_Error|null
 	 */
 	private function guard( $creates_order ) {
-		if ( ! AFS_License::can( 'ck' ) ) {
+		if ( ! Welcomat_Pro_License::can( 'ck' ) ) {
 			return new WP_Error(
-				'afs_premium_required',
-				'Agentic checkout is a Welcomat Pro feature. Ask the merchant to enable it.',
+				'welcomat_premium_required',
+				'Agentic checkout needs an active Welcomat Pro license on this store.',
 				array( 'status' => 402 )
 			);
 		}
 		if ( ! function_exists( 'wc_get_product' ) ) {
-			return new WP_Error( 'afs_no_woocommerce', 'WooCommerce is not active.', array( 'status' => 501 ) );
+			return new WP_Error( 'welcomat_no_woocommerce', 'WooCommerce is not active.', array( 'status' => 501 ) );
 		}
 
-		$limited = new WP_Error( 'afs_rate_limited', 'Too many requests. Try again shortly.', array( 'status' => 429 ) );
+		$limited = new WP_Error( 'welcomat_rate_limited', 'Too many requests. Try again shortly.', array( 'status' => 429 ) );
 		$ip      = $this->client_ip();
 		if ( ! $creates_order ) {
-			return $this->allow( 'q_' . $ip, (int) apply_filters( 'afs_quote_limit', 60 ), 10 * MINUTE_IN_SECONDS ) ? null : $limited;
+			return $this->allow( 'q_' . $ip, (int) apply_filters( 'welcomat_quote_limit', 60 ), 10 * MINUTE_IN_SECONDS ) ? null : $limited;
 		}
 		// Unpaid orders are cheap to create and costly to clean up: throttle each
 		// client hard and cap the whole store, so a proxy-wide shared IP or a
 		// rotating one cannot flood the order list.
-		if ( ! $this->allow( 'o_' . $ip, (int) apply_filters( 'afs_checkout_limit', 10 ), 10 * MINUTE_IN_SECONDS ) ) {
+		if ( ! $this->allow( 'o_' . $ip, (int) apply_filters( 'welcomat_checkout_limit', 10 ), 10 * MINUTE_IN_SECONDS ) ) {
 			return $limited;
 		}
-		if ( ! $this->allow( 'o_all', (int) apply_filters( 'afs_checkout_hourly_cap', 60 ), HOUR_IN_SECONDS ) ) {
+		if ( ! $this->allow( 'o_all', (int) apply_filters( 'welcomat_checkout_hourly_cap', 60 ), HOUR_IN_SECONDS ) ) {
 			return $limited;
 		}
 		return null;
@@ -127,21 +127,21 @@ class AFS_Checkout {
 	private function resolve_items( WP_REST_Request $request ) {
 		$items = $request->get_param( 'items' );
 		if ( empty( $items ) || ! is_array( $items ) ) {
-			return new WP_Error( 'afs_bad_request', 'Provide items: [{ id or sku, quantity }].', array( 'status' => 400 ) );
+			return new WP_Error( 'welcomat_bad_request', 'Provide items: [{ id or sku, quantity }].', array( 'status' => 400 ) );
 		}
 		if ( count( $items ) > self::MAX_LINES ) {
-			return new WP_Error( 'afs_too_many_items', 'At most ' . self::MAX_LINES . ' line items per request.', array( 'status' => 400 ) );
+			return new WP_Error( 'welcomat_too_many_items', 'At most ' . self::MAX_LINES . ' line items per request.', array( 'status' => 400 ) );
 		}
 
 		// Merge repeated lines first so limits apply to the total per product.
 		$wanted = array();
 		foreach ( $items as $item ) {
 			if ( ! is_array( $item ) ) {
-				return new WP_Error( 'afs_bad_request', 'Each item must be an object: { id or sku, quantity }.', array( 'status' => 400 ) );
+				return new WP_Error( 'welcomat_bad_request', 'Each item must be an object: { id or sku, quantity }.', array( 'status' => 400 ) );
 			}
 			$qty = isset( $item['quantity'] ) ? (int) $item['quantity'] : 1;
 			if ( $qty < 1 || $qty > self::MAX_QTY ) {
-				return new WP_Error( 'afs_bad_quantity', 'Quantity must be between 1 and ' . self::MAX_QTY . '.', array( 'status' => 400 ) );
+				return new WP_Error( 'welcomat_bad_quantity', 'Quantity must be between 1 and ' . self::MAX_QTY . '.', array( 'status' => 400 ) );
 			}
 			$id = 0;
 			if ( ! empty( $item['id'] ) ) {
@@ -150,7 +150,7 @@ class AFS_Checkout {
 				$id = (int) wc_get_product_id_by_sku( sanitize_text_field( (string) $item['sku'] ) );
 			}
 			if ( ! $id ) {
-				return new WP_Error( 'afs_item_not_found', 'Product not found: ' . wp_json_encode( $item ), array( 'status' => 404 ) );
+				return new WP_Error( 'welcomat_item_not_found', 'Product not found: ' . wp_json_encode( $item ), array( 'status' => 404 ) );
 			}
 			$wanted[ $id ] = ( $wanted[ $id ] ?? 0 ) + $qty;
 		}
@@ -159,28 +159,28 @@ class AFS_Checkout {
 		foreach ( $wanted as $id => $qty ) {
 			$product = wc_get_product( $id );
 			if ( ! $product || 'publish' !== $product->get_status() ) {
-				return new WP_Error( 'afs_item_not_found', 'Product not found: ' . $id, array( 'status' => 404 ) );
+				return new WP_Error( 'welcomat_item_not_found', 'Product not found: ' . $id, array( 'status' => 404 ) );
 			}
 			if ( $product->is_type( 'variation' ) ) {
 				$parent = wc_get_product( $product->get_parent_id() );
 				if ( ! $parent || 'publish' !== $parent->get_status() ) {
-					return new WP_Error( 'afs_item_not_found', 'Product not found: ' . $id, array( 'status' => 404 ) );
+					return new WP_Error( 'welcomat_item_not_found', 'Product not found: ' . $id, array( 'status' => 404 ) );
 				}
 			} elseif ( ! $product->is_type( 'simple' ) ) {
 				// Variable, grouped and external products cannot be bought as such.
 				return new WP_Error(
-					'afs_variation_required',
+					'welcomat_variation_required',
 					$product->get_name() . ' cannot be ordered directly. For a variable product pass the id of one of its variations (see "variations" in GET products/' . $id . ').',
 					array( 'status' => 400, 'product_id' => $id, 'type' => $product->get_type() )
 				);
 			}
 			if ( ! $product->is_purchasable() || ! $product->is_in_stock() ) {
-				return new WP_Error( 'afs_not_purchasable', $product->get_name() . ' is not purchasable.', array( 'status' => 409 ) );
+				return new WP_Error( 'welcomat_not_purchasable', $product->get_name() . ' is not purchasable.', array( 'status' => 409 ) );
 			}
 			$max = (int) $product->get_max_purchase_quantity(); // -1 = unlimited; honours stock, backorders, "sold individually"
 			if ( ( $max > -1 && $qty > $max ) || ! $product->has_enough_stock( $qty ) ) {
 				return new WP_Error(
-					'afs_insufficient_stock',
+					'welcomat_insufficient_stock',
 					$product->get_name() . ': requested ' . $qty . ', available ' . ( $max > -1 ? $max : 0 ) . '.',
 					array( 'status' => 409, 'product_id' => $id, 'available' => $max > -1 ? $max : 0 )
 				);
@@ -252,7 +252,7 @@ class AFS_Checkout {
 				}
 				$line  = (float) wc_get_price_excluding_tax( $product, array( 'qty' => $qty ) );
 				$cost += $line;
-				$key   = 'afs_' . $product->get_id();
+				$key   = 'welcomat_' . $product->get_id();
 				$contents[ $key ] = array(
 					'key'               => $key,
 					'product_id'        => $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id(),
@@ -361,12 +361,12 @@ class AFS_Checkout {
 	 */
 	public function checkout( WP_REST_Request $request ) {
 		// Validate everything that needs no order before spending a rate-limit slot.
-		if ( ! AFS_License::can( 'ck' ) || ! function_exists( 'wc_get_product' ) ) {
+		if ( ! Welcomat_Pro_License::can( 'ck' ) || ! function_exists( 'wc_get_product' ) ) {
 			return $this->guard( true );
 		}
 		$email = sanitize_email( (string) $request->get_param( 'email' ) );
 		if ( ! $email || ! is_email( $email ) ) {
-			return new WP_Error( 'afs_email_required', 'Provide the shopper\'s email address: it is where the order confirmation and payment link go.', array( 'status' => 400 ) );
+			return new WP_Error( 'welcomat_email_required', 'Provide the shopper\'s email address: it is where the order confirmation and payment link go.', array( 'status' => 400 ) );
 		}
 		$items = $this->resolve_items( $request );
 		if ( is_wp_error( $items ) ) {
@@ -380,11 +380,11 @@ class AFS_Checkout {
 		$rate     = null;
 		if ( $needs ) {
 			if ( empty( $shipping['country'] ) ) {
-				return new WP_Error( 'afs_address_required', 'These items are shipped. Provide shipping: { country, postcode, city, address_1, first_name, last_name }.', array( 'status' => 400 ) );
+				return new WP_Error( 'welcomat_address_required', 'These items are shipped. Provide shipping: { country, postcode, city, address_1, first_name, last_name }.', array( 'status' => 400 ) );
 			}
 			$rates = $this->shipping_rates( $items, $shipping );
 			if ( is_array( $rates ) && ! $rates ) {
-				return new WP_Error( 'afs_no_shipping', 'The store does not ship these items to that address.', array( 'status' => 409 ) );
+				return new WP_Error( 'welcomat_no_shipping', 'The store does not ship these items to that address.', array( 'status' => 409 ) );
 			}
 			if ( $rates ) {
 				$want = (string) $request->get_param( 'shipping_method' );
@@ -394,7 +394,7 @@ class AFS_Checkout {
 						return $r['id'] === $want;
 					} ) );
 					if ( ! $match ) {
-						return new WP_Error( 'afs_bad_shipping_method', 'Unknown shipping_method. Use an id from shipping_options in /quote.', array( 'status' => 400, 'shipping_options' => $rates ) );
+						return new WP_Error( 'welcomat_bad_shipping_method', 'Unknown shipping_method. Use an id from shipping_options in /quote.', array( 'status' => 400, 'shipping_options' => $rates ) );
 					}
 					$rate = $match[0];
 				}
@@ -406,7 +406,7 @@ class AFS_Checkout {
 			return $gate;
 		}
 
-		$order = wc_create_order( array( 'created_via' => 'agent-ready-shop' ) );
+		$order = wc_create_order( array( 'created_via' => 'welcomat' ) );
 		if ( is_wp_error( $order ) ) {
 			return $order;
 		}
