@@ -207,7 +207,7 @@ function IdleView({ url, setUrl, onStart, error }: { url: string; setUrl: (s: st
       <section className="hero">
         <div className="hero-bg" style={{ backgroundImage: `url(${heroImage})` }} aria-hidden="true" />
         <Flaps text="AGENT READY" />
-        <p className="label mt-8 md:mt-11 mb-3"><span className="tag tag-clay mr-2">WooCommerce</span>{t.hero.kicker}</p>
+        <p className="label mt-8 md:mt-11 mb-3"><span className="tag tag-clay mr-2">WooCommerce</span><span className="inline-block">{t.hero.kicker}</span></p>
         <h1 className="display display-md hero-title mb-5">{t.hero.title}</h1>
         <div className="max-w-[620px]">
           <p className="lead hero-lead mb-8">

@@ -9,7 +9,7 @@ const en = {
   nav: { product: 'WooCommerce plugin', directory: 'Directory', plugin: 'Plugin demo', newAudit: 'New audit', language: 'Language', home: 'Welcomat — home' },
   common: { copy: 'Copy', copied: 'Copied', back: 'Back', backToAudit: 'Back to audit', getPlugin: 'Get the plugin — free', points: 'pts', tagline: 'The welcome mat for AI shopping agents' },
   hero: {
-    kicker: 'WordPress plugin for WooCommerce e-shops',
+    kicker: 'All-in-one agentic e-shop plugin',
     title: 'Can bots buy from your store?',
     leadA: 'AI shopping agents don’t click through your e-shop — they read its files, feeds and APIs. Welcomat makes a WooCommerce store one they can ',
     leadHi: 'read, price and buy',
