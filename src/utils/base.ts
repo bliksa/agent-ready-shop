@@ -10,13 +10,17 @@
 const env = (import.meta as any).env || {};
 
 export const STATIC: boolean = env.VITE_STATIC === '1';
+const ZIP_VERSION: string = env.VITE_PLUGIN_VERSION ? '?v=' + env.VITE_PLUGIN_VERSION : '';
+
 export const BASE: string = (env.BASE_URL || '/').replace(/\/+$/, '').replace(/^\.$/, '');
 
 function staticPath(p: string): string {
   let m: RegExpMatchArray | null;
   if (p === '/') return './';
-  if (p.startsWith('/api/download-plugin')) return 'agent-ready-shop.zip';
-  if (p.startsWith('/api/download-prestashop')) return 'welcomat-prestashop.zip';
+  // The host caches the zips; a version in the query makes browsers fetch a new release.
+  if (p.startsWith('/api/download-plugin')) return 'agent-ready-shop.zip' + ZIP_VERSION;
+  if (p.startsWith('/api/download-pro')) return 'welcomat-pro.zip' + ZIP_VERSION;
+  if (p.startsWith('/api/download-prestashop')) return 'welcomat-prestashop.zip' + ZIP_VERSION;
   if ((m = p.match(/^\/api\/badge(\?.*)?$/))) return 'badge.php' + (m[1] || '');
   if ((m = p.match(/^\/verify(?:\/[^?]*)?(?:\?(.*))?$/))) return 'verify.php' + (m[1] ? '?' + m[1] : '');
   if ((m = p.match(/^\/api\/([^?]+)(?:\?(.*))?$/))) return `api.php?action=${m[1]}${m[2] ? '&' + m[2] : ''}`;

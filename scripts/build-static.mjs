@@ -22,7 +22,7 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9._~\/-]*)?$/.test(siteUrl)) {
 rmSync('site', { recursive: true, force: true });
 
 // 1. Frontend with relative asset paths, talking to the PHP files next to it.
-execSync(`npx vite build --base=./ --outDir ${out} --emptyOutDir`, { stdio: 'inherit', env: { ...process.env, VITE_STATIC: '1', VITE_SITE_URL: siteUrl } });
+execSync(`npx vite build --base=./ --outDir ${out} --emptyOutDir`, { stdio: 'inherit', env: { ...process.env, VITE_STATIC: '1', VITE_SITE_URL: siteUrl, VITE_PLUGIN_VERSION: `${versionOf('free')}-${versionOf('pro')}-${versionOf('presta')}` } });
 
 // 2. PHP endpoints (audit, badge, verify).
 // Files only: a local test run of the PHP leaves its cache in static/data/, which is not part of the site.
