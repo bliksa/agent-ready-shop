@@ -176,8 +176,10 @@ class WelcomatDiscovery
     public static function feed()
     {
         $context = Context::getContext();
+        // Descriptions hold HTML entities such as &nbsp;: decode them, so the feed
+        // carries the characters rather than the literal entity text.
         $esc = function ($s) {
-            return htmlspecialchars((string) $s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            return htmlspecialchars(html_entity_decode((string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
         };
         $max = max(10, min(5000, (int) WelcomatSettings::get('FEED_MAX')));
         $currency = $context->currency->iso_code;
