@@ -256,7 +256,7 @@ class Welcomat extends Module
 
         return '<div class="panel"><h3>' . $this->esc($this->l('Where agents find your store')) . '</h3>' . $warn
             . '<table class="table">' . $rows . '</table>'
-            . '<p class="help-block">' . $this->esc($this->l('Check the result with the free audit at')) . ' <a href="https://www.godot.sk/ashop/" target="_blank" rel="noopener">www.godot.sk/ashop</a>.</p></div>';
+            . '<p class="help-block">' . $this->esc($this->l('Check the result with the free audit at')) . ' <a href="https://www.godot.sk/welcomat/" target="_blank" rel="noopener">www.godot.sk/welcomat</a>.</p></div>';
     }
 
     private function renderForm()

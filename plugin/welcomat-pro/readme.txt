@@ -21,7 +21,7 @@ Welcomat Pro needs the free [Welcomat](https://wordpress.org/plugins/welcomat/) 
 
 == External services ==
 
-* **Welcomat service** (`https://www.godot.sk/ashop/`, set by `WELCOMAT_SERVICE_URL`). With the badge switched on, visitors' browsers load the badge image from `badge.php` and it links to `verify.php`; both receive your store's domain only. The updater asks `api.php?action=update&plugin=welcomat-pro` for the latest version twice a day and downloads updates over HTTPS from the same host. Nothing else is sent.
+* **Welcomat service** (`https://www.godot.sk/welcomat/`, set by `WELCOMAT_SERVICE_URL`). With the badge switched on, visitors' browsers load the badge image from `badge.php` and it links to `verify.php`; both receive your store's domain only. The updater asks `api.php?action=update&plugin=welcomat-pro` for the latest version twice a day and downloads updates over HTTPS from the same host. Nothing else is sent.
 
 == Changelog ==
 

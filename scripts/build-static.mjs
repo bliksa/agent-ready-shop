@@ -5,14 +5,14 @@
 // SITE_URL is the public address the folder will be served from (no trailing
 // slash). It is stamped into the plugin zips (WELCOMAT_SERVICE_URL: audit, badge, verify and
 // update links) and into the page's canonical / social tags.
-//   SITE_URL=https://shop.example/ashop node scripts/build-static.mjs
+//   SITE_URL=https://shop.example/welcomat node scripts/build-static.mjs
 import JSZip from 'jszip';
 import { execSync } from 'child_process';
 import { readdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'fs';
 import { join, posix } from 'path';
 import { DEFAULT_SITE_URL, buildPackage, versionOf } from './packages.mjs';
 
-const name = process.argv[2] || 'ashop';
+const name = process.argv[2] || 'welcomat';
 const out = join('site', name);
 const siteUrl = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
 if (!/^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9._~\/-]*)?$/.test(siteUrl)) {

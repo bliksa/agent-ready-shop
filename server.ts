@@ -404,7 +404,7 @@ const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 async function startServer() {
   const app = express();
   app.set('trust proxy', process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY : false);
-  // BASE_PATH=/ashop mounts every route (API, verify, frontend) under a subdirectory.
+  // BASE_PATH=/welcomat mounts every route (API, verify, frontend) under a subdirectory.
   const BASE = (process.env.BASE_PATH || '').replace(/\/+$/, '');
   const router = express.Router();
   const PORT = Number(process.env.PORT) || 3000;

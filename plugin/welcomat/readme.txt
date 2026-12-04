@@ -29,7 +29,7 @@ Everything listed here is free and has no limits.
 
 **Welcomat Pro** is a separate add-on for stores that want agents to buy, not only read: an agentic checkout API, return policy and shipping details in the JSON-LD, the Agent Ready certificate and badge, and a CSV export of the AI traffic. You do not need it for anything above.
 
-**Check what agents see.** The free audit at [godot.sk/ashop](https://www.godot.sk/ashop/) scores any store from the outside, with or without this plugin.
+**Check what agents see.** The free audit at [godot.sk/welcomat](https://www.godot.sk/welcomat/) scores any store from the outside, with or without this plugin.
 
 == Installation ==
 

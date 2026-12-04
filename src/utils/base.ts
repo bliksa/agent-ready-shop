@@ -2,7 +2,7 @@
  * Where the app's backend lives.
  *
  * - Node server (default): root-relative routes under an optional base path
- *   ('' at the domain root, '/ashop' in a subdirectory — BASE_PATH at build time).
+ *   ('' at the domain root, '/welcomat' in a subdirectory — BASE_PATH at build time).
  * - Static build (`npm run build:static`, VITE_STATIC=1): plain PHP files that
  *   sit next to index.html, addressed relatively so the folder works in any
  *   directory of an ordinary PHP host with no URL rewrites.

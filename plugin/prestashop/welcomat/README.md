@@ -41,7 +41,7 @@ referred by AI assistants are counted; people's searches are never recorded.
    (`llms`, `manifest`, `feed`, `products`, `product&id=…`, `categories`, `openapi`).
 3. If PrestaShop manages your `robots.txt`, Welcomat regenerates it on install and on every settings save. A hand-written
    `robots.txt` is never overwritten; add the lines yourself or regenerate it in Shop Parameters → Traffic & SEO.
-4. Check the result with the free audit at https://www.godot.sk/ashop/.
+4. Check the result with the free audit at https://www.godot.sk/welcomat/.
 
 On nginx, make sure unknown paths (including `/.well-known/agent-shop.json`) are passed to `index.php` like the rest of
 PrestaShop's friendly URLs.

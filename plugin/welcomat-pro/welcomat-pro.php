@@ -1,15 +1,15 @@
 <?php
 /**
  * Plugin Name:       Welcomat Pro
- * Plugin URI:        https://www.godot.sk/ashop/
+ * Plugin URI:        https://www.godot.sk/welcomat/
  * Description:       Add-on for Welcomat: agentic checkout API, return policy and shipping details in Product JSON-LD, the Agent Ready certificate and badge, and AI-traffic CSV export.
  * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  welcomat, woocommerce
- * Update URI:        https://www.godot.sk/ashop/
+ * Update URI:        https://www.godot.sk/welcomat/
  * Author:            Welcomat
- * Author URI:        https://www.godot.sk/ashop/
+ * Author URI:        https://www.godot.sk/welcomat/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       welcomat-pro

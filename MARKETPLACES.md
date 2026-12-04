@@ -88,7 +88,7 @@ store per year (the price on the site), and either issue keys by hand from its s
 add a webhook that calls the generator. The purchase box on the site (`src/BuyPro.tsx`) says "not on
 sale yet" in the static build until then.
 
-The Pro zip is public at `…/ashop/welcomat-pro.zip` (the updater downloads it from there). That is
+The Pro zip is public at `…/welcomat/welcomat-pro.zip` (the updater downloads it from there). That is
 normal for GPL software: it does nothing without a key.
 
 ## 3. PrestaShop Addons (free module)

@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Welcomat
- * Plugin URI:        https://www.godot.sk/ashop/
+ * Plugin URI:        https://www.godot.sk/welcomat/
  * Description:       Makes a WooCommerce store readable for AI shopping agents: llms.txt, an agent manifest, a product API with OpenAPI, a product feed, Product JSON-LD, AI-agent rules in robots.txt and local AI-traffic analytics.
  * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Welcomat
- * Author URI:        https://www.godot.sk/ashop/
+ * Author URI:        https://www.godot.sk/welcomat/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       welcomat
@@ -28,7 +28,7 @@ define( 'WELCOMAT_REST_NAMESPACE', 'agent-shop/v1' );
 // The public Welcomat site: the admin page links to its audit and to Pro. Nothing is
 // fetched from it by this plugin. Override in wp-config.php if you self-host the audit.
 if ( ! defined( 'WELCOMAT_SERVICE_URL' ) ) {
-	define( 'WELCOMAT_SERVICE_URL', 'https://www.godot.sk/ashop' );
+	define( 'WELCOMAT_SERVICE_URL', 'https://www.godot.sk/welcomat' );
 }
 
 require_once WELCOMAT_DIR . 'includes/class-welcomat-settings.php';

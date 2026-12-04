@@ -8,7 +8,7 @@ import JSZip from 'jszip';
 import { readdirSync, readFileSync } from 'fs';
 import { join, posix } from 'path';
 
-export const DEFAULT_SITE_URL = 'https://www.godot.sk/ashop';
+export const DEFAULT_SITE_URL = 'https://www.godot.sk/welcomat';
 
 export const PACKAGES = {
   free: { src: 'plugin/welcomat', folder: 'welcomat', main: 'welcomat.php' },

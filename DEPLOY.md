@@ -29,7 +29,7 @@ Environment variables:
 | Var | When | Value |
 |---|---|---|
 | `NODE_ENV` | always | `production` |
-| `BASE_PATH` | only when hosted in a subdirectory | e.g. `/ashop` (build **and** run) |
+| `BASE_PATH` | only when hosted in a subdirectory | e.g. `/welcomat` (build **and** run) |
 | `PORT` | if the host sets it | host-provided, else 3000 |
 | `ARS_ADMIN_TOKEN` | if you use the license generator (`/#generator`) | a long random secret |
 | `ARS_LICENSE_JWK` | only if you issue Pro licenses from this server | the JSON from `secrets/ars-license.json` → `jwk` field |
@@ -48,15 +48,15 @@ reverse proxy, no URL rewrites.
 
 ```bash
 npm ci
-SITE_URL=https://your-domain/ashop npm run build:static   # → site/ashop/  and  site/ashop.zip
+SITE_URL=https://your-domain/welcomat npm run build:static   # → site/welcomat/  and  site/welcomat.zip
 ```
 
-`SITE_URL` is the public address of the folder (default `https://www.godot.sk/ashop`).
+`SITE_URL` is the public address of the folder (default `https://www.godot.sk/welcomat`).
 It is stamped into the bundled plugin zip, so badges, the verification link and
 Pro update checks of every plugin downloaded from this site point back at it.
 
-Upload the `site/ashop/` folder into the web root (FTP / file manager) so it is
-reachable at `https://your-domain/ashop/`. Requirements: PHP 7.4+ with the
+Upload the `site/welcomat/` folder into the web root (FTP / file manager) so it is
+reachable at `https://your-domain/welcomat/`. Requirements: PHP 7.4+ with the
 cURL extension and outbound HTTP allowed. For a different folder name run
 `node scripts/build-static.mjs <name>`; paths are relative, so the folder works
 anywhere.
@@ -80,22 +80,22 @@ keep the scoring rubric in sync when changing either.
 
 ---
 
-## Serving from a subdirectory (e.g. `example.com/ashop`)
+## Serving from a subdirectory (e.g. `example.com/welcomat`)
 
 Set `BASE_PATH` at **both build time and run time** — it mounts the frontend,
 the API, `/verify` and the plugin download under that prefix:
 
 ```bash
-BASE_PATH=/ashop npm run build
-BASE_PATH=/ashop NODE_ENV=production npm start   # → http://localhost:3000/ashop/
+BASE_PATH=/welcomat npm run build
+BASE_PATH=/welcomat NODE_ENV=production npm start   # → http://localhost:3000/welcomat/
 ```
 
 The site that owns the domain (e.g. an existing WordPress on nginx/Apache) then
 only needs to forward that one prefix to the Node process, path unchanged:
 
 ```nginx
-location /ashop/ { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
-location = /ashop { return 301 /ashop/; }
+location /welcomat/ { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
+location = /welcomat { return 301 /welcomat/; }
 ```
 
 Badges and update checks emitted by the plugins point at `WELCOMAT_SERVICE_URL`
@@ -184,7 +184,7 @@ If your shared host has **no Node option**, it won't run this site — use Path 
 3. In the **plugin**, set it to talk to your live domain — edit
    `plugin/welcomat/welcomat.php` (or define it in the store's `wp-config.php`):
    ```php
-   define( 'WELCOMAT_SERVICE_URL', 'https://yourdomain' );   // or https://yourdomain/ashop
+   define( 'WELCOMAT_SERVICE_URL', 'https://yourdomain' );   // or https://yourdomain/welcomat
    ```
    (`npm run build:static` does this for the bundled zip via `SITE_URL`.) The
    Pro add-on calls `badge.php`, `verify.php` and `api.php?action=update&plugin=welcomat-pro` under that
